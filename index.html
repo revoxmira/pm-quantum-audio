@@ -355,22 +355,23 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
 .lc-volwrap span{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);white-space:nowrap}
 .lc-add{width:100%;border:1.5px solid var(--neon);background:rgba(0,191,255,.16);color:#d6f2ff;
   border-radius:10px;padding:6px 4px;min-height:36px;font-weight:700;font-size:12px;letter-spacing:.03em;box-shadow:0 0 12px rgba(0,191,255,.35)}
-.lc-main{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;min-width:0}
+.lc-main{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:8px;min-width:0}
 .lc-navrow{display:flex;gap:6px;margin-top:6px}
 .lc-nav{flex:1 1 0;height:32px;min-height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.25);
   background:rgba(255,255,255,.07);color:#fff;display:grid;place-items:center}
 .lc-nav:disabled{opacity:.35}
 .lc-nav svg{transform:rotate(90deg)}
-.lc-play{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;
+.lc-play{flex:0 0 auto;width:68px;height:68px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 38%,#5ce1ff,#00bfff 65%,#0066ff);
-  box-shadow:0 0 20px rgba(0,191,255,.65),0 6px 14px rgba(0,0,0,.45)}
+  box-shadow:0 0 24px rgba(0,191,255,.75),0 6px 14px rgba(0,0,0,.45)}
+.lc-play svg{width:34px;height:34px}
 .lc-play:active{transform:scale(.96)}
 .lc-info{margin-top:7px;min-width:0}
 .lc-name{font-weight:700;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lc-sub{font-size:11px;color:var(--mut2);line-height:1.3}
 .lc-progress{height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:5px}
 .lc-progress i{display:block;height:100%;width:0;background:var(--neon);border-radius:99px}
-.lc-count{flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600;line-height:1}
+.lc-count{flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:18px;font-weight:600;line-height:1}
 .lc-count.urgent{color:#ff3b30;animation:cartblink .5s steps(2,start) infinite}
 @media (prefers-reduced-motion:reduce){.lc-count.urgent{animation:none}}
 .lc-chips{display:flex;flex-direction:column;gap:6px;margin-top:8px;flex:1 1 auto;min-height:52px;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin;scrollbar-color:rgba(0,191,255,.55) transparent}
@@ -429,7 +430,7 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
   .lf-knob{height:46px;width:42px}
   .luci-round{width:50px;height:50px}
   .luci-logo b{font-size:17px}
-  .lc-play{width:44px;height:44px}.lc-nav{height:30px;min-height:30px}
+  .lc-play{width:60px;height:60px}.lc-play svg{width:30px;height:30px}.lc-nav{height:30px;min-height:30px}
   .luci-title b{font-size:17px}.luci-timer{font-size:20px}
 }
 @media(max-height:560px){
@@ -505,8 +506,8 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
 
     <div class="luci-faders">
       <div class="luci-fcol">
-        <div class="luci-flbl">RETORNO <span id="liteGainOutVal">0 dB</span></div>
-        <div class="luci-fader" id="liteGainOut" role="slider" tabindex="0" aria-label="Nivel de retorno (auriculares)" aria-valuemin="-36" aria-valuemax="12" aria-valuenow="0">
+        <div class="luci-flbl">MICRO <span id="liteGainInVal">0 dB</span></div>
+        <div class="luci-fader" id="liteGainIn" role="slider" tabindex="0" aria-label="Nivel de micrófono" aria-valuemin="-24" aria-valuemax="30" aria-valuenow="0">
           <div class="lf-track"></div><div class="lf-knob"></div>
         </div>
       </div>
@@ -516,8 +517,8 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
         <span>Audio IP</span>
       </div>
       <div class="luci-fcol">
-        <div class="luci-flbl">MICRO <span id="liteGainInVal">0 dB</span></div>
-        <div class="luci-fader" id="liteGainIn" role="slider" tabindex="0" aria-label="Nivel de micrófono" aria-valuemin="-24" aria-valuemax="30" aria-valuenow="0">
+        <div class="luci-flbl">RETORNO <span id="liteGainOutVal">0 dB</span></div>
+        <div class="luci-fader" id="liteGainOut" role="slider" tabindex="0" aria-label="Nivel de retorno (auriculares)" aria-valuemin="-36" aria-valuemax="12" aria-valuenow="0">
           <div class="lf-track"></div><div class="lf-knob"></div>
         </div>
       </div>
@@ -561,14 +562,14 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
     </section>
 
     <div class="luci-bottom">
-      <button class="luci-round" id="liteMuteRx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el retorno">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" stroke="#02182b" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="14" width="4.6" height="7" rx="2.2" fill="#02182b"/><rect x="16.4" y="14" width="4.6" height="7" rx="2.2" fill="#02182b"/></svg>
+      <button class="luci-round" id="liteMuteTx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el micrófono">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#02182b"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="#02182b" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21M8.5 21h7" stroke="#02182b" stroke-width="2.2" stroke-linecap="round"/></svg>
       </button>
       <button class="luci-burger" id="liteMenuBtn" type="button" aria-label="Abrir menú: código de sala, punto y ajustes" aria-haspopup="true" aria-expanded="false">
         <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M3 5h32M3 15h32M3 25h32" stroke="#e3f4ff" stroke-width="3.6" stroke-linecap="round"/></svg>
       </button>
-      <button class="luci-round" id="liteMuteTx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el micrófono">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#02182b"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="#02182b" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21M8.5 21h7" stroke="#02182b" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <button class="luci-round" id="liteMuteRx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el retorno">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" stroke="#02182b" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="14" width="4.6" height="7" rx="2.2" fill="#02182b"/><rect x="16.4" y="14" width="4.6" height="7" rx="2.2" fill="#02182b"/></svg>
       </button>
     </div>
 
