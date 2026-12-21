@@ -1,0 +1,1658 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>PM Quantum Audio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+:root{
+  --bg:#0b0d0f; --panel:#15181c; --panel2:#1b1f24; --panel3:#101317;
+  --line:#2a3038; --line2:#3a424d;
+  --txt:#eef2f5; --mut:#9aa7b4; --dim:#66727f;
+  --grn:#2ee66b; --grn-d:#0e3a1e; --blu:#2ea8ff; --blu-d:#0d2c44;
+  --org:#ff8a1e; --org-d:#42260a; --red:#ff3b30; --amber:#ffc21e;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:
+  radial-gradient(1100px 500px at 85% -10%,rgba(46,168,255,.10),transparent 60%),
+  radial-gradient(900px 480px at -10% 0%,rgba(46,230,107,.07),transparent 55%),
+  var(--bg);
+  color:var(--txt);font-family:"Barlow",system-ui,sans-serif;font-size:16px;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=text],input[type=url]{min-height:40px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blu);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+
+/* ---------- cabecera de rack ---------- */
+.rack-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;
+  background:linear-gradient(180deg,#1d2127,#12151a);border:1px solid var(--line2);
+  border-radius:var(--radius);padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:52px;height:52px;flex:0 0 auto;border-radius:12px;background:#0a0c0e;border:1px solid var(--line2);
+  display:grid;place-items:center}
+.logo svg{display:block}
+.brand h1{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:.95;margin:0;letter-spacing:.06em;font-weight:700}
+.brand h1 .pm{color:var(--org)} .brand h1 .q{color:var(--txt)} .brand h1 .a{color:var(--grn)}
+.brand p{margin:2px 0 0;color:var(--mut);font-size:13.5px;letter-spacing:.04em;text-transform:uppercase}
+.head-status{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.led-wrap{display:flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut)}
+.led{width:13px;height:13px;border-radius:50%;background:#39424d;box-shadow:inset 0 1px 2px rgba(0,0,0,.7);flex:0 0 auto}
+.led.on{background:var(--grn);box-shadow:0 0 10px rgba(46,230,107,.85)}
+.led.wait{background:var(--amber);box-shadow:0 0 10px rgba(255,194,30,.8);animation:pulse 1.1s infinite}
+.led.err{background:var(--red);box-shadow:0 0 10px rgba(255,59,48,.8)}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.led.wait{animation:none}}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;letter-spacing:.05em}
+.clock small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.14em;text-align:right}
+
+/* ---------- paneles ---------- */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.panel>h2{font-family:"Barlow Condensed",sans-serif;font-size:21px;letter-spacing:.1em;margin:0 0 4px;font-weight:600;text-transform:uppercase}
+.panel>h2 .n{color:var(--org);font-family:"IBM Plex Mono",monospace;font-size:15px;margin-right:8px}
+.panel .sub{color:var(--mut);font-size:14px;margin:0 0 14px;max-width:75ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 6px;font-weight:600}
+select,input[type=text],input[type=url]{width:100%;background:#0c0f12;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:15.5px}
+input.mono{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 160px}
+.row>.shrink{flex:0 0 auto}
+
+/* selector de punto */
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-btn{background:#0c0f12;border:1.5px solid var(--line2);border-radius:12px;padding:12px;text-align:left;min-height:64px}
+.role-btn b{font-family:"Barlow Condensed",sans-serif;font-size:23px;letter-spacing:.06em;display:block;line-height:1}
+.role-btn span{color:var(--mut);font-size:13.5px}
+.role-btn[aria-pressed=true]{border-color:var(--grn);background:linear-gradient(180deg,rgba(46,230,107,.13),rgba(46,230,107,.04))}
+.role-btn[aria-pressed=true] b{color:var(--grn)}
+.role-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* botones */
+.btn{background:#22282f;border:1px solid var(--line2);border-radius:10px;padding:10px 16px;font-weight:600;font-size:15px;min-height:44px}
+.btn:hover{border-color:#4c5764}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:linear-gradient(180deg,#35f276,#17b84e);color:#04150a;border-color:#17b84e;font-family:"Barlow Condensed",sans-serif;font-size:23px;letter-spacing:.08em;padding:12px 26px}
+.btn.stop{background:linear-gradient(180deg,#ff5a4e,#d92c20);color:#fff;border-color:#d92c20;font-family:"Barlow Condensed",sans-serif;font-size:23px;letter-spacing:.08em;padding:12px 26px}
+.btn.blue{background:var(--blu-d);border-color:#1d5a87;color:#bfe3ff}
+.btn.orange{background:var(--org-d);border-color:#8a5216;color:#ffd9ae}
+.btn.small{padding:7px 12px;min-height:38px;font-size:14px}
+.btn[aria-pressed=true].toggle-grn{background:var(--grn-d);border-color:var(--grn);color:#b9ffd2}
+.btn[aria-pressed=true].toggle-red{background:#4a130f;border-color:var(--red);color:#ffc9c4}
+.btn[aria-pressed=true].toggle-org{background:var(--org-d);border-color:var(--org);color:#ffd9ae}
+
+.status-line{margin-top:14px;background:#0a0d10;border:1px solid var(--line);border-radius:10px;padding:11px 14px;
+  font-family:"IBM Plex Mono",monospace;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status-line .msg{flex:1 1 240px}
+.status-line .hint{color:var(--mut);font-family:"Barlow",sans-serif;font-size:13.5px;flex:1 1 100%}
+
+/* ---------- unidades A / B ---------- */
+.unit{background:linear-gradient(180deg,#1c2026,#12151a);border:1px solid var(--line2);border-radius:var(--radius);
+  padding:16px;margin-top:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.unit.local{border-top:4px solid var(--grn)}
+.unit.remote{border-top:4px solid var(--blu)}
+.unit-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.unit-head h2{font-family:"Barlow Condensed",sans-serif;font-size:27px;margin:0;letter-spacing:.07em;line-height:1}
+.unit.local h2 .pt{color:var(--grn)} .unit.remote h2 .pt{color:var(--blu)}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;padding:4px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--mut)}
+.tag.you{color:#b9ffd2;border-color:var(--grn)}
+.tag.live{color:#04150a;background:var(--grn);border-color:var(--grn);font-weight:600}
+.tag.muted{color:#ffc9c4;border-color:var(--red)}
+.unit-head .spacer{flex:1}
+
+/* medidores */
+.meter-block{background:#07090b;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.meter-top .lbl{font-family:"Barlow Condensed",sans-serif;font-size:18px;letter-spacing:.12em;color:var(--mut)}
+.meter-top .db{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;min-width:96px;text-align:right}
+.meter-top .db small{color:var(--dim);font-size:12px}
+.clip{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;padding:3px 8px;border-radius:6px;background:#2a1512;color:#7d4a42;border:1px solid #4a2620}
+.clip.hit{background:var(--red);color:#fff;border-color:var(--red)}
+.segs{display:flex;gap:2px;height:26px}
+.seg{flex:1;background:#1a1f25;border-radius:2px;min-width:3px}
+.seg.g.on{background:var(--grn);box-shadow:0 0 6px rgba(46,230,107,.55)}
+.seg.y.on{background:var(--amber);box-shadow:0 0 6px rgba(255,194,30,.55)}
+.seg.r.on{background:var(--red);box-shadow:0 0 6px rgba(255,59,48,.6)}
+.seg.peak{outline:1.5px solid rgba(255,255,255,.85);outline-offset:-1px}
+.scale{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--dim);margin-top:5px}
+.act{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+.act .dot{width:10px;height:10px;border-radius:50%;background:#39424d}
+.act.voice{color:#b9ffd2}.act.voice .dot{background:var(--grn);box-shadow:0 0 8px rgba(46,230,107,.8)}
+
+/* sliders */
+.ctl{margin-top:14px}
+.ctl .ctl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctl label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.ctl .val{font-family:"IBM Plex Mono",monospace;font-size:14.5px;color:var(--txt)}
+input[type=range]{width:100%;height:38px;accent-color:var(--grn);margin:0;cursor:pointer}
+input[type=range].blue{accent-color:var(--blu)}
+input[type=range].orange{accent-color:var(--org)}
+.ctl-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+@media(max-width:560px){.ctl-grid{grid-template-columns:1fr}}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row .btn{flex:1 1 140px}
+
+/* perfiles */
+.profiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.profiles{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.profiles{grid-template-columns:1fr}}
+.prof{background:#0c0f12;border:1.5px solid var(--line2);border-radius:12px;padding:13px;text-align:left;min-height:44px}
+.prof b{font-family:"Barlow Condensed",sans-serif;font-size:20px;letter-spacing:.06em;display:block;line-height:1.05}
+.prof span{color:var(--mut);font-size:13px;display:block;margin-top:3px}
+.prof .spec{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--blu);margin-top:7px}
+.prof[aria-pressed=true]{border-color:var(--org);background:linear-gradient(180deg,rgba(255,138,30,.14),rgba(255,138,30,.04))}
+.prof[aria-pressed=true] b{color:var(--org)}
+
+/* estadísticas */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:#0a0d10;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.stat .k{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:25px;font-weight:600;margin-top:2px;line-height:1.15}
+.stat .v small{font-size:13px;color:var(--mut)}
+.stat .d{font-size:12.5px;color:var(--mut)}
+.qbar{height:9px;background:#1a1f25;border-radius:99px;overflow:hidden;margin-top:8px}
+.qbar i{display:block;height:100%;width:0;background:var(--grn);border-radius:99px;transition:width .5s}
+@media (prefers-reduced-motion:reduce){.qbar i{transition:none}}
+
+/* listas / registro */
+.log{background:#07090b;border:1px solid var(--line);border-radius:11px;padding:12px 14px;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;max-height:220px;overflow:auto}
+.log div{padding:2.5px 0;border-bottom:1px dashed #1c222a;color:#c6d2dd;overflow-wrap:anywhere}
+.log div:last-child{border-bottom:0}
+.log .t{color:var(--dim);margin-right:8px}
+.log .ok{color:#8ff5b1}.log .warn{color:#ffd97a}.log .bad{color:#ff9d94}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.rec-item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#0a0d10;border:1px solid var(--line);
+  border-radius:11px;padding:11px 14px;margin-top:10px}
+.rec-item .meta{flex:1 1 200px;min-width:0}
+.rec-item .meta b{display:block;overflow-wrap:anywhere}
+.rec-item .meta span{color:var(--mut);font-size:13px}
+.rec-item audio{flex:1 1 220px;height:40px;min-width:0}
+a.dl{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:9px;background:var(--grn-d);
+  border:1px solid var(--grn);color:#b9ffd2;text-decoration:none;font-weight:600}
+
+details{background:#0d1013;border:1px solid var(--line);border-radius:11px;padding:4px 16px;margin-top:12px}
+summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:16px;min-height:44px;display:flex;align-items:center}
+details .inner{padding:0 0 16px;color:#d5dde5;font-size:15px}
+details .inner p{margin:8px 0}
+details ul{margin:8px 0;padding-left:20px}
+details li{margin:5px 0}
+pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padding:13px;overflow:auto;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.55;color:#bfe3ff;max-height:380px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meter-block.mini{margin-top:10px;padding:10px 14px}
+.meter-block.mini .segs{height:15px}
+.meter-block.mini .meter-top{margin-bottom:6px}
+.meter-block.mini .lbl{font-size:15px}
+.meter-block.mini .db{font-size:15px}
+.note{border:1px solid #8a5216;background:rgba(255,138,30,.08);border-radius:11px;padding:12px 15px;font-size:14.5px;margin-top:12px}
+.note b{color:var(--org)}
+.ok-note{border-color:#1d6b3a;background:rgba(46,230,107,.07)} .ok-note b{color:var(--grn)}
+.foot{margin-top:22px;color:var(--dim);font-size:13.5px;text-align:center;line-height:1.7}
+.foot b{color:var(--mut)}
+@media(max-width:560px){
+  .brand h1{font-size:28px}.logo{width:44px;height:44px}
+  .clock{font-size:17px}.panel,.unit{padding:14px}
+  .btn.go,.btn.stop{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======= CABECERA ======= -->
+  <header class="rack-head">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="13" width="4" height="8" rx="2" fill="#2ea8ff"/><rect x="9" y="8" width="4" height="18" rx="2" fill="#2ee66b"/><rect x="16" y="4" width="4" height="26" rx="2" fill="#ff8a1e"/><rect x="23" y="10" width="4" height="14" rx="2" fill="#2ee66b"/><rect x="29" y="14" width="3" height="6" rx="1.5" fill="#2ea8ff"/></svg>
+      </div>
+      <div>
+        <h1><span class="pm">PM</span> <span class="q">QUANTUM</span> <span class="a">AUDIO</span></h1>
+        <p>Enlace IP bidireccional · Full duplex · Opus · Coste cero</p>
+      </div>
+    </div>
+    <div class="head-status">
+      <div class="led-wrap"><span class="led" id="ledMain"></span><span id="ledMainTxt">SIN ENLACE</span></div>
+      <div class="clock"><span id="clock">--:--:--</span><small>HORA LOCAL</small></div>
+    </div>
+  </header>
+
+  <!-- ======= 1 · CONEXIÓN ======= -->
+  <section class="panel" aria-labelledby="h-conexion">
+    <h2 id="h-conexion"><span class="n">01</span>Conexión entre estudios</h2>
+    <p class="sub">Un equipo se pone como <b>Punto A</b> y el otro como <b>Punto B</b>, con el <b>mismo código de sala</b> en los dos. La señalización es automática y gratuita; el audio viaja directo entre ambos equipos (P2P), sin servidor de audio en medio.</p>
+
+    <div class="role-pick" role="group" aria-label="Elige tu punto">
+      <button class="role-btn" id="roleA" aria-pressed="true"><b>PUNTO A</b><span>Estudio central · inicia el enlace</span></button>
+      <button class="role-btn" id="roleB" aria-pressed="false"><b>PUNTO B</b><span>Estudio remoto · espera la llamada</span></button>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <div style="flex:2 1 220px">
+        <label class="f" for="room">Código de sala (igual en los dos)</label>
+        <input class="mono" type="text" id="room" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
+      </div>
+      <div class="shrink"><button class="btn" id="btnRoomNew" type="button">Nuevo código</button></div>
+      <div class="shrink"><button class="btn blue" id="btnRoomCopy" type="button">Copiar código</button></div>
+      <div style="flex:1 1 180px">
+        <label class="f" for="studioName">Nombre de tu estudio</label>
+        <input type="text" id="studioName" placeholder="Ej.: Estudio Alicante" maxlength="40">
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px;align-items:center">
+      <div class="shrink"><button class="btn go" id="btnConnect" type="button">● CONECTAR</button></div>
+      <div class="shrink"><button class="btn stop" id="btnDisconnect" type="button" disabled>■ DESCONECTAR</button></div>
+      <div style="flex:1 1 200px;color:var(--mut);font-size:14px" id="connectHint">Al conectar se pedirá permiso de micrófono. Usa auriculares para evitar realimentación.</div>
+    </div>
+
+    <div class="status-line" role="status" aria-live="polite">
+      <span class="led" id="ledConn"></span>
+      <span class="msg" id="connMsg">Listo. Elige tu punto, comparte el código y pulsa CONECTAR en los dos equipos.</span>
+      <span class="hint" id="connHint"></span>
+    </div>
+  </section>
+
+  <!-- ======= UNIDADES A / B ======= -->
+  <div class="grid2">
+    <section class="unit local" aria-labelledby="h-local">
+      <div class="unit-head">
+        <h2 id="h-local"><span class="pt" id="localPt">PUNTO A</span> · <span id="localName">ESTUDIO CENTRAL</span></h2>
+        <span class="tag you">TÚ</span>
+        <span class="tag">FULL DUPLEX · TX + RX</span>
+        <span class="spacer"></span>
+        <span class="act" id="txAct"><span class="dot"></span>Actividad TX</span>
+      </div>
+      <p style="color:var(--mut);font-size:13.5px;margin:-4px 0 12px">Tu extremo transmite y recibe a la vez, con las mismas funciones que el otro estudio.</p>
+
+      <div class="meter-block">
+        <div class="meter-top">
+          <span class="lbl">TRANSMISIÓN · TX</span>
+          <span class="clip" id="txClip">CLIP</span>
+          <span class="db" id="txDb">−∞ <small>dBFS</small></span>
+        </div>
+        <div class="segs" id="txSegs" aria-hidden="true"></div>
+        <div class="scale"><span>−60</span><span>−40</span><span>−30</span><span>−20</span><span>−12</span><span>−6</span><span>−3</span><span>0</span></div>
+      </div>
+      <div class="meter-block mini">
+        <div class="meter-top">
+          <span class="lbl">RECEPCIÓN · RX · LO QUE OYES DEL OTRO ESTUDIO</span>
+          <span class="db" id="localRxDb">−∞ <small>dBFS</small></span>
+        </div>
+        <div class="segs" id="localRxSegs" aria-hidden="true"></div>
+      </div>
+
+      <div class="ctl-grid">
+        <div class="ctl">
+          <div class="ctl-top"><label for="gainIn">Ganancia de entrada</label><span class="val" id="gainInVal">0 dB</span></div>
+          <input type="range" id="gainIn" min="-24" max="30" step="0.5" value="0">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label for="monitorLvl">Monitorización (tu voz)</label><span class="val" id="monitorVal">−∞</span></div>
+          <input type="range" class="orange" id="monitorLvl" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn toggle-red" id="btnMuteTx" aria-pressed="false" type="button">Silenciar TX</button>
+        <button class="btn toggle-grn" id="btnMicTest" aria-pressed="false" type="button">Probar micrófono</button>
+      </div>
+
+      <div style="margin-top:14px">
+        <label class="f" for="micSel">Micrófono / entrada</label>
+        <select id="micSel"><option value="">Predeterminado del sistema</option></select>
+      </div>
+      <div class="btn-row">
+        <button class="btn small" id="btnDevices" type="button">Buscar dispositivos</button>
+        <button class="btn small toggle-org" id="btnEcho" aria-pressed="false" type="button">Cancelación de eco y ruido: NO</button>
+      </div>
+      <p style="color:var(--mut);font-size:13.5px;margin:10px 0 0">Sin cancelación = voz limpia de estudio (auriculares). Actívala solo si trabajas con altavoz.</p>
+    </section>
+
+    <section class="unit remote" aria-labelledby="h-remote">
+      <div class="unit-head">
+        <h2 id="h-remote"><span class="pt" id="remotePt">PUNTO B</span> · <span id="remoteName">ESTUDIO REMOTO</span></h2>
+        <span class="tag" id="remoteTag">SIN CONECTAR</span>
+        <span class="tag">FULL DUPLEX · TX + RX</span>
+        <span class="spacer"></span>
+        <span class="act" id="rxAct"><span class="dot"></span>Actividad RX</span>
+      </div>
+      <p style="color:var(--mut);font-size:13.5px;margin:-4px 0 12px">El otro extremo también transmite y recibe a la vez; sus controles TX/RX están en su propio equipo, idénticos a los tuyos.</p>
+
+      <div class="meter-block">
+        <div class="meter-top">
+          <span class="lbl">RECEPCIÓN · RX</span>
+          <span class="clip" id="rxClip">CLIP</span>
+          <span class="db" id="rxDb">−∞ <small>dBFS</small></span>
+        </div>
+        <div class="segs" id="rxSegs" aria-hidden="true"></div>
+        <div class="scale"><span>−60</span><span>−40</span><span>−30</span><span>−20</span><span>−12</span><span>−6</span><span>−3</span><span>0</span></div>
+      </div>
+      <div class="meter-block mini">
+        <div class="meter-top">
+          <span class="lbl">SU TRANSMISIÓN · TX · NIVEL EN ORIGEN</span>
+          <span class="db" id="remoteTxDb">−∞ <small>dBFS</small></span>
+        </div>
+        <div class="segs" id="remoteTxSegs" aria-hidden="true"></div>
+      </div>
+
+      <div class="ctl-grid">
+        <div class="ctl">
+          <div class="ctl-top"><label for="gainOut">Nivel de salida RX</label><span class="val" id="gainOutVal">0 dB</span></div>
+          <input type="range" class="blue" id="gainOut" min="-36" max="12" step="0.5" value="0">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label>Estado del otro extremo</label><span class="val" id="remoteState">—</span></div>
+          <div style="min-height:38px;display:flex;align-items:center;color:var(--mut);font-size:14px" id="remoteDetail">Cuando conecte verás aquí su perfil y si tiene el TX silenciado.</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn toggle-red" id="btnMuteRx" aria-pressed="false" type="button">Silenciar RX</button>
+        <button class="btn blue" id="btnTone" type="button">Tono de prueba 1 kHz</button>
+      </div>
+
+      <div style="margin-top:14px">
+        <label class="f" for="outSel">Salida de audio</label>
+        <select id="outSel"><option value="">Predeterminada del sistema</option></select>
+      </div>
+      <p style="color:var(--mut);font-size:13.5px;margin:10px 0 0" id="outNote">La elección de salida depende del navegador: Chrome/Edge la permiten; Safari en iPhone usa siempre la salida del sistema.</p>
+    </section>
+  </div>
+
+  <!-- ======= 2 · DSP ======= -->
+  <section class="panel" aria-labelledby="h-dsp">
+    <h2 id="h-dsp"><span class="n">02</span>Procesamiento de voz · DSP local</h2>
+    <p class="sub">Cadena de tu transmisión, en este orden: filtro paso alto → ecualización → compresor → ganancia → limitador. Todo se procesa en tu navegador, sin añadir retardo apreciable.</p>
+    <div class="ctl-grid">
+      <div class="ctl">
+        <div class="ctl-top"><label for="hpf">Filtro paso alto</label><span class="val" id="hpfVal">70 Hz</span></div>
+        <input type="range" id="hpf" min="20" max="220" step="5" value="70">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label for="compAmt">Compresor de voz</label><span class="val" id="compVal">Suave</span></div>
+        <input type="range" id="compAmt" min="0" max="100" step="1" value="35">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label for="eqLow">Graves · 120 Hz</label><span class="val" id="eqLowVal">0 dB</span></div>
+        <input type="range" id="eqLow" min="-12" max="12" step="0.5" value="0">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label for="eqMid">Medios · 1,2 kHz</label><span class="val" id="eqMidVal">0 dB</span></div>
+        <input type="range" id="eqMid" min="-12" max="12" step="0.5" value="0">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label for="eqHigh">Agudos · 6 kHz</label><span class="val" id="eqHighVal">0 dB</span></div>
+        <input type="range" class="blue" id="eqHigh" min="-12" max="12" step="0.5" value="0">
+      </div>
+      <div class="ctl">
+        <div class="ctl-top"><label>Limitador de salida TX</label><span class="val" id="limVal">−1 dBFS</span></div>
+        <div class="btn-row" style="margin-top:2px">
+          <button class="btn toggle-grn" id="btnLimiter" aria-pressed="true" type="button">Limitador: SÍ</button>
+          <button class="btn" id="btnDspReset" type="button">Restablecer DSP</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= 3 · PERFIL ======= -->
+  <section class="panel" aria-labelledby="h-perfil">
+    <h2 id="h-perfil"><span class="n">03</span>Perfil de transmisión · Opus</h2>
+    <p class="sub">Cada extremo elige el perfil de <b>su</b> transmisión. Se aplica al momento; si hay enlace, se renegocia sin cortar la conversación.</p>
+    <div class="profiles" id="profiles">
+      <button class="prof" data-prof="broadcast" aria-pressed="true" type="button"><b>VOZ BROADCAST</b><span>El equilibrio para directo: voz clara y enlace estable.</span><span class="spec">64 kbit/s · mono · FEC</span></button>
+      <button class="prof" data-prof="alta" aria-pressed="false" type="button"><b>ALTA CALIDAD</b><span>Para música o ambiente de estudio en estéreo.</span><span class="spec">128 kbit/s · estéreo · FEC</span></button>
+      <button class="prof" data-prof="baja" aria-pressed="false" type="button"><b>BAJA LATENCIA</b><span>Conversación pegada, paquetes cortos, mínimo buffer.</span><span class="spec">48 kbit/s · mono · 10 ms</span></button>
+      <button class="prof" data-prof="inestable" aria-pressed="false" type="button"><b>CONEXIÓN INESTABLE</b><span>Redes móviles flojas: poco caudal y más protección.</span><span class="spec">24 kbit/s · mono · FEC+DTX</span></button>
+    </div>
+  </section>
+
+  <!-- ======= 4 · ESTADÍSTICAS ======= -->
+  <section class="panel" aria-labelledby="h-stats">
+    <h2 id="h-stats"><span class="n">04</span>Estadísticas del enlace</h2>
+    <p class="sub">Datos reales de WebRTC (<span class="mono" style="font-family:'IBM Plex Mono',monospace">getStats</span>), actualizados cada segundo. Sin enlace quedan a cero.</p>
+    <div class="stats">
+      <div class="stat"><div class="k">Latencia ida y vuelta</div><div class="v" id="stRtt">— <small>ms</small></div><div class="d" id="stRttD">Tiempo de red entre estudios</div></div>
+      <div class="stat"><div class="k">Jitter recepción</div><div class="v" id="stJitter">— <small>ms</small></div><div class="d">Variación de llegada de paquetes</div></div>
+      <div class="stat"><div class="k">Pérdida de paquetes</div><div class="v" id="stLoss">— <small>%</small></div><div class="d" id="stLossD">Paquetes RX perdidos</div></div>
+      <div class="stat"><div class="k">Calidad del enlace</div><div class="v" id="stQuality">—</div><div class="qbar"><i id="qFill"></i></div><div class="d" id="stQualityD">Esperando enlace</div></div>
+      <div class="stat"><div class="k">Bitrate transmisión</div><div class="v" id="stTxBr">— <small>kbit/s</small></div><div class="d" id="stCodec">Códec: —</div></div>
+      <div class="stat"><div class="k">Bitrate recepción</div><div class="v" id="stRxBr">— <small>kbit/s</small></div><div class="d" id="stRoute">Ruta: —</div></div>
+      <div class="stat"><div class="k">Buffer de jitter</div><div class="v" id="stBuffer">— <small>ms</small></div><div class="d">Retardo añadido al reproducir</div></div>
+      <div class="stat"><div class="k">Duración del enlace</div><div class="v" id="stDur">00:00</div><div class="d" id="stIce">ICE: sin iniciar</div></div>
+    </div>
+  </section>
+
+  <!-- ======= 5 · GRABACIÓN ======= -->
+  <section class="panel" aria-labelledby="h-rec">
+    <h2 id="h-rec"><span class="n">05</span>Grabación local</h2>
+    <p class="sub">Graba en este dispositivo la mezcla de ambos, solo lo recibido o solo lo que transmites ya procesado. La grabación no sale de tu equipo hasta que la descargas.</p>
+    <div class="row">
+      <div>
+        <label class="f" for="recSrc">Qué grabar</label>
+        <select id="recSrc">
+          <option value="mix">Mezcla · TX + RX</option>
+          <option value="rx">Solo recibido (RX)</option>
+          <option value="tx">Solo transmitido (TX procesado)</option>
+        </select>
+      </div>
+      <div class="shrink"><button class="btn orange" id="btnRec" type="button">● Grabar</button></div>
+      <div class="shrink" style="font-family:'IBM Plex Mono',monospace;font-size:19px" id="recTime">00:00</div>
+    </div>
+    <div id="recList"><p class="empty">Todavía no hay grabaciones en esta sesión.</p></div>
+  </section>
+
+  <!-- ======= 6 · DIAGNÓSTICO / HISTORIAL ======= -->
+  <div class="grid2">
+    <section class="panel" aria-labelledby="h-diag">
+      <h2 id="h-diag"><span class="n">06</span>Diagnóstico</h2>
+      <p class="sub">Comprueba HTTPS, WebRTC, micrófono y si tu red permite conexión directa (STUN).</p>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn blue" id="btnDiag" type="button">Ejecutar diagnóstico</button>
+        <button class="btn" id="btnCfgDown" type="button">Descargar configuración</button>
+        <button class="btn" id="btnCfgUp" type="button">Cargar configuración</button>
+        <input type="file" id="cfgFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="log" id="diagLog" style="margin-top:12px"><div><span class="t">--:--:--</span>Sin ejecutar todavía.</div></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-hist">
+      <h2 id="h-hist"><span class="n">07</span>Registro de la sesión</h2>
+      <p class="sub">Enlaces, reconexiones y avisos de esta sesión, con su hora.</p>
+      <div class="log" id="histLog"><div><span class="t">--:--:--</span>PM Quantum Audio listo.</div></div>
+    </section>
+  </div>
+
+  <!-- ======= AVANZADO ======= -->
+  <section class="panel" aria-labelledby="h-adv">
+    <h2 id="h-adv"><span class="n">08</span>Señalización, NAT y despliegue gratuito</h2>
+    <p class="sub">Cómo se encuentran los dos estudios sin pagar nada, qué pasa si una red bloquea el P2P y cómo publicar esto en GitHub Pages con tu propio señalizador Cloudflare gratuito.</p>
+
+    <div class="row">
+      <div>
+        <label class="f" for="sigSel">Señalizador</label>
+        <select id="sigSel">
+          <option value="auto">Automático gratuito (broker MQTT público)</option>
+          <option value="emqx">Broker público EMQX</option>
+          <option value="hivemq">Broker público HiveMQ</option>
+          <option value="custom">Mi Cloudflare Worker (URL abajo)</option>
+        </select>
+      </div>
+      <div style="flex:2 1 260px">
+        <label class="f" for="sigUrl">URL de tu Worker (solo si eliges esa opción)</label>
+        <input class="mono" type="url" id="sigUrl" placeholder="wss://pm-quantum-audio.tu-cuenta.workers.dev">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label class="f" for="turnUrl">TURN propio opcional (turn:servidor:puerto)</label>
+        <input class="mono" type="text" id="turnUrl" placeholder="Déjalo vacío si no tienes uno">
+      </div>
+      <div>
+        <label class="f" for="turnUser">Usuario TURN</label>
+        <input class="mono" type="text" id="turnUser" autocomplete="off">
+      </div>
+      <div>
+        <label class="f" for="turnPass">Clave TURN</label>
+        <input class="mono" type="text" id="turnPass" autocomplete="off">
+      </div>
+    </div>
+    <p style="color:var(--mut);font-size:13.5px;margin:10px 0 0">Estos campos se aplican en la próxima conexión y no se guardan fuera de esta sesión. Los dos extremos deben usar el mismo señalizador.</p>
+
+    <details>
+      <summary>Qué es gratis aquí, y con qué límites (comprobado en diciembre de 2026)</summary>
+      <div class="inner">
+        <p><b>El audio no cuesta nada y no pasa por ningún servidor:</b> WebRTC P2P con Opus entre los dos navegadores. Lo único que necesita un tercero es la <b>señalización</b>: el intercambio inicial de ofertas para que los equipos se encuentren. Dura segundos y no transporta audio.</p>
+        <ul>
+          <li><b>Por defecto</b> se usa un broker MQTT público gratuito (EMQX, con HiveMQ de reserva). Sin cuenta ni tarjeta. Es un servicio comunitario compartido: funciona, pero nadie garantiza su disponibilidad ni hay SLA. El código de sala actúa como llave: usa uno largo y no lo publiques, porque quien lo conozca podría intentar entrar como el otro punto.</li>
+          <li><b>STUN</b> (Google y Cloudflare, públicos) ayuda a atravesar la mayoría de NAT domésticas y móviles.</li>
+          <li><b>Cloudflare Workers + Durable Objects</b> es la ruta propia recomendada: en el plan gratuito (sin tarjeta) incluye 100.000 peticiones/día en Workers y, en Durable Objects, 100.000 peticiones/día y 13.000 GB·s de duración/día, con almacenamiento SQLite. Para dos estudios que se conectan unas veces al día sobra de largo: cada conexión es una petición WebSocket y los mensajes de señalización cuentan 20 a 1. Si un día se superara el límite gratuito, el señalizador dejaría de responder hasta las 00:00 UTC; el audio de un enlace ya establecido seguiría funcionando. Abajo tienes el código completo del Worker, listo para pegar.</li>
+          <li><b>GitHub Pages</b> sirve esta página por HTTPS gratis, requisito imprescindible para micrófono y WebRTC.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Si no conecta: NAT, firewall y TURN</summary>
+      <div class="inner">
+        <p>La mayoría de redes domésticas y móviles conectan directo. El P2P puede fallar con NAT simétrica, CGNAT de algunos operadores, redes de empresa o wifi de hotel que bloquean UDP. La app lo detecta (ICE «failed») y te lo dice en el registro; reintenta sola unas veces.</p>
+        <p>La solución técnica es un servidor <b>TURN</b> que retransmite el audio. No hay TURN público fiable y gratuito de forma permanente: los que existen son de prueba, con límites o sin garantía, y meterían tu audio por un tercero desconocido. Alternativas reales a coste cero:</p>
+        <ul>
+          <li><b>coturn</b> (código abierto) en cualquier máquina que ya tengas encendida con IP pública o puertos abiertos; rellena arriba su dirección, usuario y clave.</li>
+          <li>Cambiar de red en un extremo (por ejemplo, datos móviles en vez de la wifi que bloquea) suele bastar.</li>
+          <li>Si ambos estáis en la misma red local, la conexión es directa por la LAN y no depende de nada externo salvo la señalización inicial.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Código de tu señalizador Cloudflare Worker gratuito (copiar y pegar)</summary>
+      <div class="inner">
+        <p>1) Crea una cuenta gratuita en Cloudflare (sin tarjeta para el plan Workers Free). 2) Workers → Create → pega este código. 3) En <i>Settings → Bindings</i> añade un Durable Object con nombre de variable <span class="mono" style="font-family:'IBM Plex Mono',monospace">ROOMS</span> y clase <span class="mono" style="font-family:'IBM Plex Mono',monospace">Room</span> (backend SQLite). 4) Despliega y pega aquí arriba la URL <span class="mono" style="font-family:'IBM Plex Mono',monospace">wss://…workers.dev</span> en los dos equipos.</p>
+        <div class="btn-row" style="margin:10px 0">
+          <button class="btn small blue" id="btnCopyWorker" type="button">Copiar código del Worker</button>
+          <button class="btn small" id="btnDownloadPage" type="button">Descargar esta página (index.html para GitHub Pages)</button>
+        </div>
+        <pre class="code" id="workerCode">// PM Quantum Audio — señalizador gratuito (Cloudflare Workers + Durable Objects)
+// Solo relaya mensajes de señalización entre Punto A y Punto B. No ve el audio.
+export class Room {
+  constructor(state) { this.state = state; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    const role = url.searchParams.get("role");
+    if (request.headers.get("Upgrade") !== "websocket" || (role !== "a" && role !== "b"))
+      return new Response("WebSocket y role=a|b requeridos", { status: 400 });
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    server.accept();
+    server.serializeAttachment({ role });
+    // Si ya había alguien con este rol, se cierra la conexión anterior.
+    for (const ws of this.state.getWebSockets())
+      if (ws !== server && ws.deserializeAttachment()?.role === role) ws.close(4000, "rol ocupado");
+    server.addEventListener("message", (ev) => {
+      for (const ws of this.state.getWebSockets())
+        if (ws !== server) { try { ws.send(ev.data); } catch {} }
+    });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const m = url.pathname.match(/^\/room\/([a-z0-9-]{6,40})$/i);
+    if (!m) return new Response("PM Quantum Audio signaling OK", { status: 200 });
+    const id = env.ROOMS.idFromName(m[1].toLowerCase());
+    return env.ROOMS.get(id).fetch(request);
+  }
+};
+// wrangler.toml (si despliegas con Wrangler):
+// name = "pm-quantum-audio"
+// main = "worker.js"
+// compatibility_date = "2026-01-01"
+// [[durable_objects.bindings]]
+// name = "ROOMS"
+// class_name = "Room"
+// [[migrations]]
+// tag = "v1"
+// new_sqlite_classes = ["Room"]</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>iPhone, Android y segundo plano</summary>
+      <div class="inner">
+        <ul>
+          <li><b>Safari iPhone:</b> el micrófono y la reproducción exigen tocar CONECTAR (gesto del usuario) y HTTPS. Si bloqueas la pantalla o cambias de app, iOS puede suspender la pestaña y el enlace se cortará; al volver, la app intenta reconectar sola. Mantén la pantalla encendida durante el directo.</li>
+          <li><b>Chrome Android / ordenador y Edge:</b> todo completo, incluida elección de salida de audio.</li>
+          <li><b>Firefox:</b> funciona el enlace y el DSP; la elección de salida y algunos ajustes de buffer no están disponibles.</li>
+          <li>Con altavoz sin cancelación de eco habrá realimentación: auriculares o activa «Cancelación de eco y ruido».</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="note ok-note"><b>Privacidad del enlace:</b> el audio va cifrado de extremo a extremo por WebRTC (DTLS-SRTP) directo entre los dos equipos. El señalizador solo ve mensajes de conexión y el código de sala, nunca el audio.</div>
+  </section>
+
+  <p class="foot"><b>PM Quantum Audio</b> · WebRTC P2P · Opus · DSP local en el navegador<br>
+  Sin cuotas, sin suscripciones y sin servidor de audio. Creado por © panchomira</p>
+</div>
+
+<audio id="remoteAudio" autoplay playsinline style="display:none"></audio>
+<script>
+"use strict";
+/* ================= PM QUANTUM AUDIO =================
+   Enlace WebRTC P2P full-duplex. Señalización gratuita:
+   broker MQTT público (defecto) o Cloudflare Worker propio (WebSocket).
+   Audio: mic -> HPF -> EQ -> compresor -> ganancia -> limitador -> Opus.
+===================================================== */
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
+var dbToGain = function(db){ return Math.pow(10, db/20); };
+var fmtDb = function(db){ return (db <= -59.5 ? "−∞" : db.toFixed(1).replace("-", "−")) + " <small>dBFS</small>"; };
+function nowTime(){ var d=new Date(); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(function(n){return String(n).padStart(2,"0");}).join(":"); }
+setInterval(function(){ $("clock").textContent = nowTime(); }, 500); $("clock").textContent = nowTime();
+
+var PROFILES = {
+  broadcast:{label:"VOZ BROADCAST", bitrate:64000, stereo:0, fec:1, dtx:0, ptime:20, jitter:60},
+  alta:     {label:"ALTA CALIDAD",  bitrate:128000, stereo:1, fec:1, dtx:0, ptime:20, jitter:80},
+  baja:     {label:"BAJA LATENCIA", bitrate:48000, stereo:0, fec:1, dtx:0, ptime:10, jitter:0},
+  inestable:{label:"CONEXIÓN INESTABLE", bitrate:24000, stereo:0, fec:1, dtx:1, ptime:20, jitter:250}
+};
+
+var S = {
+  role:"a", profile:"broadcast", want:false, connected:false, connecting:false,
+  ctx:null, nodes:null, micStream:null, micDevice:"", echo:false,
+  pc:null, dc:null, sig:null, sigKind:null, sid:null, remoteReady:false,
+  pendingIce:[], callTimer:null, pingTimer:null, statsTimer:null,
+  linkStart:0, prevStats:null, retries:0, renegotiating:false,
+  muteTx:false, muteRx:false, micTest:false,
+  rec:null, recChunks:[], recStart:0, recTimer:null,
+  remoteName:"", appRtt:null
+};
+
+/* ---------- registro ---------- */
+function log(msg, cls){
+  var box = $("histLog");
+  if (box.children.length === 1 && box.textContent.indexOf("listo") > -1) box.innerHTML = "";
+  var div = document.createElement("div");
+  div.innerHTML = '<span class="t">' + nowTime() + '</span><span class="' + (cls||"") + '"></span>';
+  div.lastChild.textContent = msg;
+  box.appendChild(div);
+  while (box.children.length > 80) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+}
+function setStatus(msg, hint, ledCls, mainTxt){
+  $("connMsg").textContent = msg;
+  $("connHint").textContent = hint || "";
+  $("ledConn").className = "led " + (ledCls||"");
+  $("ledMain").className = "led " + (ledCls||"");
+  $("ledMainTxt").textContent = mainTxt || "SIN ENLACE";
+}
+
+/* ---------- sala ---------- */
+function newRoomCode(){
+  var chars = "abcdefghjkmnpqrstuvwxyz23456789", out = "";
+  var buf = new Uint32Array(10); crypto.getRandomValues(buf);
+  for (var i=0;i<10;i++){ out += chars[buf[i] % chars.length]; if (i===4) out += "-"; }
+  return "quantum-" + out;
+}
+$("room").value = newRoomCode();
+$("btnRoomNew").addEventListener("click", function(){ $("room").value = newRoomCode(); log("Nuevo código de sala generado. Compártelo con el otro estudio."); });
+$("btnRoomCopy").addEventListener("click", function(){
+  var code = $("room").value.trim();
+  function done(){ $("btnRoomCopy").textContent = "¡Copiado!"; setTimeout(function(){ $("btnRoomCopy").textContent = "Copiar código"; }, 1800); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function(){ fallbackCopy(code); done(); });
+  else { fallbackCopy(code); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} ta.remove();
+}
+function roomCode(){ return $("room").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,""); }
+
+/* ---------- rol ---------- */
+function setRole(r){
+  if (S.want) return;
+  S.role = r;
+  $("roleA").setAttribute("aria-pressed", r==="a" ? "true":"false");
+  $("roleB").setAttribute("aria-pressed", r==="b" ? "true":"false");
+  $("localPt").textContent = r==="a" ? "PUNTO A" : "PUNTO B";
+  $("localName").textContent = r==="a" ? "ESTUDIO CENTRAL" : "ESTUDIO REMOTO";
+  $("remotePt").textContent = r==="a" ? "PUNTO B" : "PUNTO A";
+  $("remoteName").textContent = r==="a" ? "ESTUDIO REMOTO" : "ESTUDIO CENTRAL";
+}
+$("roleA").addEventListener("click", function(){ setRole("a"); });
+$("roleB").addEventListener("click", function(){ setRole("b"); });
+
+/* ================= AUDIO LOCAL (DSP) ================= */
+function ensureAudio(){
+  if (S.ctx) { if (S.ctx.state === "suspended") S.ctx.resume(); return S.ctx; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ctx = new AC({ sampleRate:48000, latencyHint:"interactive" });
+  var n = {};
+  n.hpf = ctx.createBiquadFilter(); n.hpf.type="highpass"; n.hpf.frequency.value=70; n.hpf.Q.value=0.7;
+  n.eqLow = ctx.createBiquadFilter(); n.eqLow.type="lowshelf"; n.eqLow.frequency.value=120;
+  n.eqMid = ctx.createBiquadFilter(); n.eqMid.type="peaking"; n.eqMid.frequency.value=1200; n.eqMid.Q.value=0.9;
+  n.eqHigh = ctx.createBiquadFilter(); n.eqHigh.type="highshelf"; n.eqHigh.frequency.value=6000;
+  n.comp = ctx.createDynamicsCompressor();
+  n.comp.attack.value=0.004; n.comp.release.value=0.18; n.comp.knee.value=18;
+  n.inGain = ctx.createGain();
+  n.limiter = ctx.createDynamicsCompressor();
+  n.limiter.attack.value=0.001; n.limiter.release.value=0.08; n.limiter.knee.value=0;
+  n.limiter.ratio.value=20; n.limiter.threshold.value=-1;
+  n.txAnalyser = ctx.createAnalyser(); n.txAnalyser.fftSize=2048;
+  n.txDest = ctx.createMediaStreamDestination();
+  n.monitor = ctx.createGain(); n.monitor.gain.value=0;
+  n.hpf.connect(n.eqLow); n.eqLow.connect(n.eqMid); n.eqMid.connect(n.eqHigh);
+  n.eqHigh.connect(n.comp); n.comp.connect(n.inGain); n.inGain.connect(n.limiter);
+  n.limiter.connect(n.txAnalyser); n.limiter.connect(n.txDest);
+  n.limiter.connect(n.monitor); n.monitor.connect(ctx.destination);
+  /* recepción */
+  n.rxGain = ctx.createGain();
+  n.rxAnalyser = ctx.createAnalyser(); n.rxAnalyser.fftSize=2048;
+  n.rxDest = ctx.createMediaStreamDestination();
+  n.rxGain.connect(n.rxAnalyser); n.rxGain.connect(ctx.destination); n.rxGain.connect(n.rxDest);
+  /* mezcla para grabar */
+  n.mixDest = ctx.createMediaStreamDestination();
+  n.limiter.connect(n.mixDest); n.rxGain.connect(n.mixDest);
+  S.ctx = ctx; S.nodes = n;
+  applyDsp(); applyLevels();
+  return ctx;
+}
+function applyDsp(){
+  if (!S.nodes) return;
+  var n = S.nodes, t = S.ctx.currentTime;
+  n.hpf.frequency.setTargetAtTime(parseFloat($("hpf").value), t, 0.03);
+  n.eqLow.gain.setTargetAtTime(parseFloat($("eqLow").value), t, 0.03);
+  n.eqMid.gain.setTargetAtTime(parseFloat($("eqMid").value), t, 0.03);
+  n.eqHigh.gain.setTargetAtTime(parseFloat($("eqHigh").value), t, 0.03);
+  var amt = parseFloat($("compAmt").value)/100;
+  n.comp.threshold.setTargetAtTime(-6 - amt*22, t, 0.03);
+  n.comp.ratio.setTargetAtTime(1 + amt*5, t, 0.03);
+  var limOn = $("btnLimiter").getAttribute("aria-pressed") === "true";
+  n.limiter.threshold.setTargetAtTime(limOn ? -1 : 0, t, 0.03);
+  n.limiter.ratio.setTargetAtTime(limOn ? 20 : 1, t, 0.03);
+}
+function applyLevels(){
+  if (!S.nodes) return;
+  var t = S.ctx.currentTime;
+  S.nodes.inGain.gain.setTargetAtTime(S.muteTx ? 0 : dbToGain(parseFloat($("gainIn").value)), t, 0.02);
+  S.nodes.rxGain.gain.setTargetAtTime(S.muteRx ? 0 : dbToGain(parseFloat($("gainOut").value)), t, 0.02);
+  var mon = parseFloat($("monitorLvl").value)/100;
+  S.nodes.monitor.gain.setTargetAtTime(mon*mon*0.9, t, 0.02);
+}
+async function startMic(){
+  ensureAudio();
+  var constraints = { audio:{
+    deviceId: S.micDevice ? { exact:S.micDevice } : undefined,
+    echoCancellation:S.echo, noiseSuppression:S.echo, autoGainControl:S.echo,
+    channelCount:{ ideal:2 }, sampleRate:{ ideal:48000 }
+  }, video:false };
+  var stream;
+  try { stream = await navigator.mediaDevices.getUserMedia(constraints); }
+  catch(e){
+    if (S.micDevice){ S.micDevice=""; $("micSel").value=""; return startMic(); }
+    throw e;
+  }
+  if (S.micStream) S.micStream.getTracks().forEach(function(tr){ tr.stop(); });
+  if (S.nodes.micSource) { try{ S.nodes.micSource.disconnect(); }catch(e){} }
+  S.micStream = stream;
+  S.nodes.micSource = S.ctx.createMediaStreamSource(stream);
+  S.nodes.micSource.connect(S.nodes.hpf);
+  var track = stream.getAudioTracks()[0];
+  if (track) log("Micrófono activo: " + (track.label || "entrada predeterminada") + (S.echo ? " (con cancelación de eco/ruido)" : " (sin procesar, modo estudio)"), "ok");
+  /* si ya hay enlace, sustituir la pista enviada */
+  if (S.pc && S.nodes.txDest){
+    var senders = S.pc.getSenders().filter(function(s){ return s.track && s.track.kind==="audio"; });
+    var processed = S.nodes.txDest.stream.getAudioTracks()[0];
+    if (senders.length && processed && senders[0].track !== processed) senders[0].replaceTrack(processed).catch(function(){});
+  }
+  refreshDevices();
+  return stream;
+}
+async function refreshDevices(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try{
+    var devs = await navigator.mediaDevices.enumerateDevices();
+    var mics = devs.filter(function(d){ return d.kind==="audioinput"; });
+    var outs = devs.filter(function(d){ return d.kind==="audiooutput"; });
+    var micSel = $("micSel"), curMic = micSel.value;
+    micSel.innerHTML = '<option value="">Predeterminado del sistema</option>';
+    mics.forEach(function(d,i){
+      var o=document.createElement("option"); o.value=d.deviceId;
+      o.textContent = d.label || ("Micrófono " + (i+1) + " (conecta para ver el nombre)");
+      micSel.appendChild(o);
+    });
+    micSel.value = curMic;
+    var outSel = $("outSel"), curOut = outSel.value;
+    outSel.innerHTML = '<option value="">Predeterminada del sistema</option>';
+    outs.forEach(function(d,i){
+      var o=document.createElement("option"); o.value=d.deviceId;
+      o.textContent = d.label || ("Salida " + (i+1));
+      outSel.appendChild(o);
+    });
+    outSel.value = curOut;
+    if (!outs.length || !(window.AudioContext && "setSinkId" in AudioContext.prototype))
+      $("outNote").textContent = "Este navegador no permite elegir salida (en iPhone manda el sistema). En Chrome/Edge de ordenador y Android sí.";
+  }catch(e){}
+}
+$("btnDevices").addEventListener("click", async function(){
+  try{ await startMic(); log("Dispositivos actualizados.", "ok"); }
+  catch(e){ log("No se pudo abrir el micrófono: " + e.message, "bad"); }
+});
+$("micSel").addEventListener("change", async function(){
+  S.micDevice = this.value;
+  if (S.micStream || S.want || S.micTest){
+    try{ await startMic(); }catch(e){ log("Error cambiando de micrófono: " + e.message, "bad"); }
+  }
+});
+$("outSel").addEventListener("change", async function(){
+  ensureAudio();
+  var id = this.value;
+  try{
+    if (S.ctx.setSinkId) { await S.ctx.setSinkId(id || ""); log("Salida de audio cambiada.", "ok"); }
+    var ra = $("remoteAudio");
+    if (ra.setSinkId) await ra.setSinkId(id || "");
+  }catch(e){ log("No se pudo cambiar la salida: " + e.message, "warn"); }
+});
+$("btnEcho").addEventListener("click", async function(){
+  S.echo = !S.echo;
+  this.setAttribute("aria-pressed", S.echo ? "true":"false");
+  this.textContent = "Cancelación de eco y ruido: " + (S.echo ? "SÍ" : "NO");
+  if (S.micStream){ try{ await startMic(); }catch(e){ log(e.message,"bad"); } }
+});
+$("btnMicTest").addEventListener("click", async function(){
+  if (S.micTest){
+    S.micTest = false; this.setAttribute("aria-pressed","false"); this.textContent="Probar micrófono";
+    if (!S.want && S.micStream){ S.micStream.getTracks().forEach(function(t){t.stop();}); S.micStream=null; }
+    log("Prueba de micrófono terminada.");
+    return;
+  }
+  try{
+    await startMic();
+    S.micTest = true; this.setAttribute("aria-pressed","true"); this.textContent="Detener prueba";
+    log("Habla y mira el medidor TX. Sube «Monitorización» con auriculares para oírte.", "ok");
+  }catch(e){ log("Sin acceso al micrófono: " + e.message + ". Revisa el permiso del navegador.", "bad"); }
+});
+$("btnTone").addEventListener("click", function(){
+  ensureAudio();
+  var ctx=S.ctx, osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.frequency.value=1000; g.gain.setValueAtTime(0, ctx.currentTime);
+  g.gain.linearRampToValueAtTime(0.05, ctx.currentTime+0.05);
+  g.gain.setValueAtTime(0.05, ctx.currentTime+1.1);
+  g.gain.linearRampToValueAtTime(0, ctx.currentTime+1.25);
+  osc.connect(g); g.connect(S.nodes.rxGain);
+  osc.start(); osc.stop(ctx.currentTime+1.3);
+  log("Tono de 1 kHz a −26 dBFS por la salida RX.");
+});
+
+/* mutes */
+function sendState(){
+  if (S.dc && S.dc.readyState==="open")
+    S.dc.send(JSON.stringify({ t:"state", muteTx:S.muteTx, profile:S.profile, name:$("studioName").value.trim() }));
+}
+$("btnMuteTx").addEventListener("click", function(){
+  S.muteTx = !S.muteTx;
+  this.setAttribute("aria-pressed", S.muteTx ? "true":"false");
+  this.textContent = S.muteTx ? "TX SILENCIADO · reactivar" : "Silenciar TX";
+  ensureAudio(); applyLevels(); sendState();
+  log(S.muteTx ? "Transmisión silenciada (el otro extremo deja de oírte)." : "Transmisión reactivada.", S.muteTx ? "warn":"ok");
+});
+$("btnMuteRx").addEventListener("click", function(){
+  S.muteRx = !S.muteRx;
+  this.setAttribute("aria-pressed", S.muteRx ? "true":"false");
+  this.textContent = S.muteRx ? "RX SILENCIADO · reactivar" : "Silenciar RX";
+  ensureAudio(); applyLevels();
+  log(S.muteRx ? "Recepción silenciada en tu salida (el enlace sigue vivo)." : "Recepción reactivada.", S.muteRx ? "warn":"ok");
+});
+$("btnLimiter").addEventListener("click", function(){
+  var on = this.getAttribute("aria-pressed") !== "true";
+  this.setAttribute("aria-pressed", on ? "true":"false");
+  this.textContent = "Limitador: " + (on ? "SÍ" : "NO");
+  $("limVal").textContent = on ? "−1 dBFS" : "desactivado";
+  ensureAudio(); applyDsp();
+});
+$("btnDspReset").addEventListener("click", function(){
+  $("hpf").value=70; $("compAmt").value=35; $("eqLow").value=0; $("eqMid").value=0; $("eqHigh").value=0;
+  syncCtlLabels(); ensureAudio(); applyDsp(); log("DSP restablecido a valores de voz broadcast.");
+});
+
+/* sliders */
+function syncCtlLabels(){
+  $("gainInVal").textContent = parseFloat($("gainIn").value).toFixed(1).replace("-", "−") + " dB";
+  $("gainOutVal").textContent = parseFloat($("gainOut").value).toFixed(1).replace("-", "−") + " dB";
+  var mon = parseFloat($("monitorLvl").value);
+  $("monitorVal").textContent = mon===0 ? "−∞" : (20*Math.log10((mon/100)*(mon/100)*0.9)).toFixed(0).replace("-","−") + " dB";
+  $("hpfVal").textContent = $("hpf").value + " Hz";
+  var c = parseFloat($("compAmt").value);
+  $("compVal").textContent = c===0 ? "Sin compresión" : c<30 ? "Suave" : c<65 ? "Broadcast" : "Fuerte";
+  $("eqLowVal").textContent = parseFloat($("eqLow").value).toFixed(1).replace("-","−") + " dB";
+  $("eqMidVal").textContent = parseFloat($("eqMid").value).toFixed(1).replace("-","−") + " dB";
+  $("eqHighVal").textContent = parseFloat($("eqHigh").value).toFixed(1).replace("-","−") + " dB";
+}
+["gainIn","gainOut","monitorLvl"].forEach(function(id){
+  $(id).addEventListener("input", function(){ syncCtlLabels(); ensureAudio(); applyLevels(); });
+});
+["hpf","compAmt","eqLow","eqMid","eqHigh"].forEach(function(id){
+  $(id).addEventListener("input", function(){ syncCtlLabels(); ensureAudio(); applyDsp(); });
+});
+syncCtlLabels();
+
+/* ================= MEDIDORES ================= */
+function buildSegs(el){
+  var n=32, segs=[];
+  for (var i=0;i<n;i++){
+    var s=document.createElement("div");
+    var frac=i/(n-1), db=-60+frac*60;
+    s.className="seg " + (db>=-6 ? "r" : db>=-15 ? "y" : "g");
+    el.appendChild(s); segs.push(s);
+  }
+  return segs;
+}
+var txSegs=buildSegs($("txSegs")), rxSegs=buildSegs($("rxSegs"));
+var localRxSegs=buildSegs($("localRxSegs")), remoteTxSegs=buildSegs($("remoteTxSegs"));
+var meterState={ tx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90}, rx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
+                 localRx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90} };
+S.remoteLevel=-90; S.remoteLevelAt=0; S.remoteSmooth=-90;
+function drawLevelOnly(segs, db, dbEl){
+  var n=segs.length, lit=Math.round(clamp((db+60)/60,0,1)*n);
+  for (var j=0;j<n;j++) segs[j].classList.toggle("on", j<lit);
+  dbEl.innerHTML=fmtDb(Math.max(db,-60));
+}
+var meterBuf=new Float32Array(2048);
+function drawMeter(analyser, segs, st, dbEl, clipEl, actEl){
+  var rmsDb=-90, peakDb=-90;
+  if (analyser){
+    analyser.getFloatTimeDomainData(meterBuf);
+    var sum=0, peak=0;
+    for (var i=0;i<meterBuf.length;i++){ var v=meterBuf[i]; sum+=v*v; if (Math.abs(v)>peak) peak=Math.abs(v); }
+    var rms=Math.sqrt(sum/meterBuf.length);
+    rmsDb = rms>0 ? 20*Math.log10(rms) : -90;
+    peakDb = peak>0 ? 20*Math.log10(peak) : -90;
+  }
+  st.smooth = Math.max(rmsDb, st.smooth - 0.9);
+  var now=performance.now();
+  if (peakDb >= st.peak || now > st.peakHold){ st.peak=peakDb; st.peakHold=now+1200; }
+  if (peakDb >= -0.3) st.clipUntil = now+1500;
+  var n=segs.length;
+  var lit = Math.round(clamp((st.smooth+60)/60,0,1)*n);
+  var peakIdx = Math.round(clamp((st.peak+60)/60,0,1)*(n-1));
+  for (var j=0;j<n;j++){
+    segs[j].classList.toggle("on", j<lit);
+    segs[j].classList.toggle("peak", j===peakIdx && st.peak>-59);
+  }
+  dbEl.innerHTML = fmtDb(Math.max(st.smooth,-60));
+  clipEl.classList.toggle("hit", now < st.clipUntil);
+  actEl.classList.toggle("voice", rmsDb > -45);
+  return rmsDb;
+}
+var lastLevelSend=0;
+function meterLoop(){
+  var txRms = drawMeter(S.nodes?S.nodes.txAnalyser:null, txSegs, meterState.tx, $("txDb"), $("txClip"), $("txAct"));
+  drawMeter(S.nodes?S.nodes.rxAnalyser:null, rxSegs, meterState.rx, $("rxDb"), $("rxClip"), $("rxAct"));
+  drawMeter(S.nodes?S.nodes.rxAnalyser:null, localRxSegs, meterState.localRx, $("localRxDb"), $("rxClip"), $("rxAct"));
+  var remoteDb = (performance.now()-S.remoteLevelAt > 2500) ? -90 : S.remoteLevel;
+  S.remoteSmooth = Math.max(remoteDb, S.remoteSmooth - 0.9);
+  drawLevelOnly(remoteTxSegs, S.remoteSmooth, $("remoteTxDb"));
+  var now=performance.now();
+  if (S.dc && S.dc.readyState==="open" && now-lastLevelSend>600){
+    lastLevelSend=now;
+    try{ S.dc.send(JSON.stringify({t:"level", db:Math.round(clamp(txRms,-60,0))})); }catch(e){}
+  }
+  requestAnimationFrame(meterLoop);
+}
+requestAnimationFrame(meterLoop);
+refreshDevices();
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+  navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
+
+/* ================= SEÑALIZACIÓN GRATUITA =================
+   Transporte 1 (defecto): broker MQTT público. Temas:
+     pmqa/v1/<sala>/sig/<rol destino>
+   Transporte 2: Cloudflare Worker propio por WebSocket (código en la página).
+   Mensajes JSON: {from, sid, type, ...}  type: hello|ready|offer|answer|ice|bye|reneg
+===================================================== */
+var BROKERS = {
+  emqx:  { label:"broker público EMQX",   url:"wss://broker.emqx.io:8084/mqtt" },
+  hivemq:{ label:"broker público HiveMQ", url:"wss://broker.hivemq.com:8884/mqtt" }
+};
+function otherRole(){ return S.role==="a" ? "b" : "a"; }
+function sigSend(obj){
+  obj.from = S.role; obj.sid = S.sid;
+  var payload = JSON.stringify(obj);
+  if (!S.sig) return;
+  if (S.sigKind==="mqtt" && S.sig.connected)
+    S.sig.publish("pmqa/v1/" + roomCode() + "/sig/" + otherRole(), payload, { qos:1 });
+  else if (S.sigKind==="ws" && S.sig.readyState===1)
+    S.sig.send(payload);
+}
+function connectSignaling(){
+  return new Promise(function(resolve, reject){
+    var choice = $("sigSel").value;
+    if (choice === "custom"){
+      var base = $("sigUrl").value.trim().replace(/\/+$/,"");
+      if (!/^wss?:\/\//.test(base)) return reject(new Error("Escribe la URL wss:// de tu Cloudflare Worker, o elige el señalizador automático."));
+      var ws;
+      try{ ws = new WebSocket(base + "/room/" + roomCode() + "?role=" + S.role); }
+      catch(e){ return reject(e); }
+      var done=false;
+      var to=setTimeout(function(){ if(!done){ done=true; try{ws.close();}catch(e){} reject(new Error("Tu Worker no respondió en 8 s. Revisa la URL y el binding ROOMS.")); } }, 8000);
+      ws.onopen=function(){ if(done) return; done=true; clearTimeout(to);
+        S.sig=ws; S.sigKind="ws"; log("Señalizador conectado: tu Cloudflare Worker.", "ok"); resolve(); };
+      ws.onmessage=function(ev){ try{ onSigMessage(JSON.parse(ev.data)); }catch(e){} };
+      ws.onclose=function(ev){
+        if (S.sig===ws && S.want){
+          log(ev.code===4000 ? "Otro equipo ha entrado con tu mismo punto en esta sala." : "Señalizador cerrado; reintentando…", "warn");
+          scheduleSigReconnect();
+        }
+      };
+      ws.onerror=function(){ if(!done){ done=true; clearTimeout(to); reject(new Error("No se pudo conectar con tu Worker.")); } };
+      return;
+    }
+    if (typeof mqtt === "undefined")
+      return reject(new Error("No cargó la librería de señalización (sin conexión a internet o CDN bloqueado). Revisa la red y recarga."));
+    var order = choice==="hivemq" ? ["hivemq","emqx"] : ["emqx","hivemq"];
+    var attempt = 0;
+    function tryBroker(){
+      var b = BROKERS[order[attempt]];
+      var client = mqtt.connect(b.url, {
+        clientId:"pmqa-" + roomCode() + "-" + S.role + "-" + Math.random().toString(36).slice(2,9),
+        clean:true, connectTimeout:7000, reconnectPeriod:0, keepalive:30
+      });
+      var settled=false;
+      client.on("connect", function(){
+        if (settled) return; settled=true;
+        client.subscribe("pmqa/v1/" + roomCode() + "/sig/" + S.role, { qos:1 }, function(err){
+          if (err){ client.end(true); fail(new Error("El broker rechazó la suscripción.")); return; }
+          S.sig=client; S.sigKind="mqtt";
+          log("Señalizador conectado: " + b.label + " (gratuito, sin cuenta).", "ok");
+          resolve();
+        });
+      });
+      client.on("message", function(topic, payload){
+        try{ onSigMessage(JSON.parse(payload.toString())); }catch(e){}
+      });
+      client.on("close", function(){
+        if (S.sig===client && S.want){ log("Señalizador caído; reconectando…","warn"); scheduleSigReconnect(); }
+      });
+      function fail(err){
+        if (settled) return; settled=true;
+        try{ client.end(true); }catch(e){}
+        attempt++;
+        if (attempt < order.length){ log("Broker sin respuesta, probando el de reserva…","warn"); tryBroker(); }
+        else reject(new Error("Ningún broker de señalización respondió. Revisa tu conexión o usa tu propio Worker."));
+      }
+      client.on("error", fail);
+      setTimeout(function(){ if(!settled) fail(new Error("timeout")); }, 8000);
+    }
+    tryBroker();
+  });
+}
+var sigReconnectTimer=null;
+function scheduleSigReconnect(){
+  if (!S.want || sigReconnectTimer) return;
+  sigReconnectTimer=setTimeout(async function(){
+    sigReconnectTimer=null;
+    if (!S.want) return;
+    try{ await connectSignaling(); announcePresence(); }
+    catch(e){ log(e.message,"bad"); scheduleSigReconnect(); }
+  }, 3000);
+}
+function closeSignaling(){
+  if (sigReconnectTimer){ clearTimeout(sigReconnectTimer); sigReconnectTimer=null; }
+  if (S.sig){
+    try{ if (S.sigKind==="mqtt") S.sig.end(true); else S.sig.close(); }catch(e){}
+    S.sig=null; S.sigKind=null;
+  }
+}
+
+/* ================= WEBRTC ================= */
+function iceServers(){
+  var list=[
+    { urls:"stun:stun.l.google.com:19302" },
+    { urls:"stun:stun.cloudflare.com:3478" },
+    { urls:"stun:stun1.l.google.com:19302" }
+  ];
+  var turn=$("turnUrl").value.trim();
+  if (turn) list.push({ urls:turn, username:$("turnUser").value.trim(), credential:$("turnPass").value });
+  return list;
+}
+function mungeOpus(sdp){
+  var p=PROFILES[S.profile];
+  var lines=sdp.split(/\r\n/), opusPt=null, i;
+  for (i=0;i<lines.length;i++){
+    var m=lines[i].match(/^a=rtpmap:(\d+) opus\/48000/i);
+    if (m){ opusPt=m[1]; break; }
+  }
+  if (!opusPt) return sdp;
+  var params="minptime=10;useinbandfec="+p.fec+";usedtx="+p.dtx+
+    ";maxaveragebitrate="+p.bitrate+";stereo="+p.stereo+";sprop-stereo="+p.stereo+
+    ";maxplaybackrate=48000;cbr=0";
+  var found=false;
+  for (i=0;i<lines.length;i++){
+    if (lines[i].indexOf("a=fmtp:"+opusPt+" ")===0){ lines[i]="a=fmtp:"+opusPt+" "+params; found=true; }
+    if (/^a=ptime:/.test(lines[i])) lines[i]="a=ptime:"+p.ptime;
+  }
+  if (!found){
+    for (i=0;i<lines.length;i++)
+      if (lines[i].indexOf("a=rtpmap:"+opusPt+" ")===0){ lines.splice(i+1,0,"a=fmtp:"+opusPt+" "+params); break; }
+  }
+  return lines.join("\r\n");
+}
+function createPc(){
+  closePc(false);
+  var pc=new RTCPeerConnection({ iceServers:iceServers(), bundlePolicy:"max-bundle", rtcpMuxPolicy:"require" });
+  S.pc=pc; S.pendingIce=[]; S.prevStats=null;
+  var txTrack=S.nodes.txDest.stream.getAudioTracks()[0];
+  var sender=pc.addTrack(txTrack, S.nodes.txDest.stream);
+  applySenderParams(sender);
+  if (S.role==="a"){
+    var dc=pc.createDataChannel("control", { ordered:true });
+    setupDataChannel(dc);
+  }
+  pc.ondatachannel=function(ev){ setupDataChannel(ev.channel); };
+  pc.ontrack=function(ev){
+    var stream=ev.streams[0] || new MediaStream([ev.track]);
+    attachRemote(stream);
+    if (ev.receiver && "jitterBufferTarget" in ev.receiver){
+      try{ ev.receiver.jitterBufferTarget=PROFILES[S.profile].jitter; }catch(e){}
+    }
+  };
+  pc.onicecandidate=function(ev){
+    if (ev.candidate) sigSend({ type:"ice", candidate:ev.candidate.toJSON() });
+  };
+  pc.oniceconnectionstatechange=function(){
+    $("stIce").textContent="ICE: "+pc.iceConnectionState;
+    log("ICE: "+pc.iceConnectionState, pc.iceConnectionState==="failed" ? "bad" : "");
+    if (pc.iceConnectionState==="connected" || pc.iceConnectionState==="completed") onLinkUp();
+    if (pc.iceConnectionState==="disconnected"){
+      setStatus("Enlace interrumpido, intentando recuperar…","Si vuelve la red, se recupera solo.","wait","RECONECTANDO");
+      setTimeout(function(){
+        if (S.want && S.pc===pc && pc.iceConnectionState==="disconnected"){
+          try{ pc.restartIce(); if (S.role==="a") makeOffer(true); }catch(e){}
+        }
+      }, 4000);
+    }
+    if (pc.iceConnectionState==="failed"){
+      setStatus("La conexión directa P2P ha fallado (NAT o firewall).",
+        "Prueba otra red en un extremo (datos móviles) o configura un TURN propio en la sección 08. Reintentando…","err","FALLO NAT");
+      scheduleRetry();
+    }
+  };
+  pc.onconnectionstatechange=function(){
+    if (pc.connectionState==="failed") scheduleRetry();
+    if (pc.connectionState==="closed" && S.want) scheduleRetry();
+  };
+  return pc;
+}
+function applySenderParams(sender){
+  if (!sender || !sender.getParameters) return;
+  try{
+    var params=sender.getParameters();
+    if (!params.encodings || !params.encodings.length) params.encodings=[{}];
+    params.encodings[0].maxBitrate=PROFILES[S.profile].bitrate;
+    params.encodings[0].priority="high";
+    params.encodings[0].networkPriority="high";
+    sender.setParameters(params).catch(function(){});
+  }catch(e){}
+}
+function attachRemote(stream){
+  ensureAudio();
+  var ra=$("remoteAudio");
+  ra.srcObject=stream; ra.muted=true;
+  var p=ra.play(); if (p && p.catch) p.catch(function(){});
+  if (S.nodes.rxSource){ try{ S.nodes.rxSource.disconnect(); }catch(e){} }
+  S.nodes.rxSource=S.ctx.createMediaStreamSource(stream);
+  S.nodes.rxSource.connect(S.nodes.rxGain);
+}
+function setupDataChannel(dc){
+  S.dc=dc;
+  dc.onopen=function(){
+    sendState();
+    clearInterval(S.pingTimer);
+    S.pingTimer=setInterval(function(){
+      if (dc.readyState==="open") dc.send(JSON.stringify({t:"ping", ts:performance.now()}));
+    }, 2000);
+  };
+  dc.onmessage=function(ev){
+    var m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+    if (m.t==="ping") dc.send(JSON.stringify({t:"pong", ts:m.ts}));
+    else if (m.t==="pong") S.appRtt=Math.round(performance.now()-m.ts);
+    else if (m.t==="state"){
+      S.remoteName=m.name||"";
+      $("remoteDetail").textContent=(m.name?m.name+" · ":"")+"Perfil "+(PROFILES[m.profile]?PROFILES[m.profile].label:m.profile)+
+        (m.muteTx?" · TX SILENCIADO en origen":" · transmitiendo");
+      $("remoteState").textContent=m.muteTx?"SILENCIADO":"EN AIRE";
+      var tag=$("remoteTag");
+      tag.textContent=m.muteTx?"CONECTADO · MUDO":"EN DIRECTO";
+      tag.className="tag "+(m.muteTx?"muted":"live");
+    }
+    else if (m.t==="level"){ S.remoteLevel=clamp(m.db,-60,0); S.remoteLevelAt=performance.now(); }
+  };
+  dc.onclose=function(){ clearInterval(S.pingTimer); };
+}
+async function makeOffer(iceRestart){
+  if (!S.pc) createPc();
+  var offer=await S.pc.createOffer({ iceRestart:!!iceRestart, offerToReceiveAudio:true });
+  offer.sdp=mungeOpus(offer.sdp);
+  await S.pc.setLocalDescription(offer);
+  sigSend({ type:"offer", sdp:S.pc.localDescription.sdp });
+}
+async function handleOffer(sdp){
+  if (!S.pc || S.pc.signalingState==="closed") createPc();
+  await S.pc.setRemoteDescription({ type:"offer", sdp:sdp });
+  await flushIce();
+  var answer=await S.pc.createAnswer();
+  answer.sdp=mungeOpus(answer.sdp);
+  await S.pc.setLocalDescription(answer);
+  sigSend({ type:"answer", sdp:S.pc.localDescription.sdp });
+}
+async function flushIce(){
+  var list=S.pendingIce; S.pendingIce=[];
+  for (var i=0;i<list.length;i++){
+    try{ await S.pc.addIceCandidate(list[i]); }catch(e){}
+  }
+}
+function onSigMessage(m){
+  if (!S.want || !m || m.from===S.role) return;
+  if (m.type==="hello" || m.type==="ready"){
+    if (S.role==="b" && !S.connected){
+      setStatus("El Punto A está en la sala. Esperando su llamada…","","wait","ESPERANDO");
+      sigSend({ type:"ready", name:$("studioName").value.trim() });
+    }
+    if (S.role==="a" && m.type==="ready" && !S.connected && !S.connecting){
+      S.connecting=true; S.remoteReady=true;
+      setStatus("Punto B localizado. Estableciendo enlace de audio…","","wait","CONECTANDO");
+      log("El otro estudio está en la sala; enviando oferta WebRTC.");
+      makeOffer(false).catch(function(e){ S.connecting=false; log("Error creando la oferta: "+e.message,"bad"); scheduleRetry(); });
+    }
+    return;
+  }
+  if (m.type==="offer" && S.role==="b"){
+    setStatus("Llamada recibida. Conectando audio…","","wait","CONECTANDO");
+    handleOffer(m.sdp).catch(function(e){ log("Error respondiendo la llamada: "+e.message,"bad"); });
+    return;
+  }
+  if (m.type==="answer" && S.role==="a" && S.pc){
+    S.pc.setRemoteDescription({ type:"answer", sdp:m.sdp }).then(flushIce)
+      .catch(function(e){ log("Error con la respuesta: "+e.message,"bad"); });
+    return;
+  }
+  if (m.type==="ice" && m.candidate){
+    if (S.pc && S.pc.remoteDescription) S.pc.addIceCandidate(m.candidate).catch(function(){});
+    else S.pendingIce.push(m.candidate);
+    return;
+  }
+  if (m.type==="reneg" && S.role==="a" && S.pc){
+    makeOffer(false).catch(function(){});
+    return;
+  }
+  if (m.type==="bye"){
+    log("El otro extremo se ha desconectado.","warn");
+    onLinkDown("El otro estudio ha cerrado el enlace. Esperando a que vuelva a conectar…");
+  }
+}
+function announcePresence(){
+  sigSend({ type: S.role==="a" ? "hello" : "ready", name:$("studioName").value.trim() });
+}
+function onLinkUp(){
+  if (S.connected) return;
+  S.connected=true; S.connecting=false; S.retries=0; S.linkStart=Date.now();
+  clearInterval(S.callTimer); S.callTimer=null;
+  setStatus("ENLACE ESTABLECIDO · Full duplex: habláis y os oís a la vez.",
+    "Sala «"+roomCode()+"» · Tú: Punto "+S.role.toUpperCase()+" · Perfil "+PROFILES[S.profile].label,"on","EN DIRECTO");
+  var tag=$("remoteTag"); tag.textContent="EN DIRECTO"; tag.className="tag live";
+  $("remoteState").textContent="EN AIRE";
+  log("Enlace de audio establecido con el Punto "+otherRole().toUpperCase()+".","ok");
+  sendState();
+  startStats();
+}
+function onLinkDown(msg){
+  var was=S.connected;
+  S.connected=false; S.connecting=false;
+  closePc(false);
+  var tag=$("remoteTag"); tag.textContent="SIN CONECTAR"; tag.className="tag";
+  $("remoteState").textContent="—";
+  $("remoteDetail").textContent="Cuando conecte verás aquí su perfil y si tiene el TX silenciado.";
+  if (S.want){
+    setStatus(msg||"Esperando al otro estudio…","Mantén esta página abierta; reconecta solo.","wait","ESPERANDO");
+    startCallLoop();
+  }
+  if (was) log("Enlace caído. Reconexión automática en marcha.","warn");
+}
+function closePc(notify){
+  if (S.pc){
+    try{ S.pc.oniceconnectionstatechange=null; S.pc.onconnectionstatechange=null; S.pc.close(); }catch(e){}
+    S.pc=null;
+  }
+  if (S.dc){ try{ S.dc.close(); }catch(e){} S.dc=null; }
+  clearInterval(S.pingTimer);
+  if (S.nodes && S.nodes.rxSource){ try{ S.nodes.rxSource.disconnect(); }catch(e){} S.nodes.rxSource=null; }
+  $("remoteAudio").srcObject=null;
+}
+var retryTimer=null;
+function scheduleRetry(){
+  if (!S.want || retryTimer) return;
+  S.retries++;
+  var wait=Math.min(3000*S.retries, 15000);
+  retryTimer=setTimeout(function(){
+    retryTimer=null;
+    if (!S.want || S.connected) return;
+    S.connecting=false;
+    closePc(false);
+    if (S.role==="a") createPc();
+    announcePresence();
+    startCallLoop();
+  }, wait);
+}
+function startCallLoop(){
+  clearInterval(S.callTimer);
+  announcePresence();
+  S.callTimer=setInterval(function(){
+    if (!S.want || S.connected) { clearInterval(S.callTimer); return; }
+    announcePresence();
+  }, 4000);
+}
+
+/* conectar / desconectar */
+$("btnConnect").addEventListener("click", async function(){
+  var room=roomCode();
+  if (room.length<6){ setStatus("El código de sala es demasiado corto.","Usa al menos 6 caracteres; mejor el código generado.","err","SIN ENLACE"); return; }
+  $("room").value=room;
+  this.disabled=true;
+  setStatus("Abriendo micrófono…","","wait","CONECTANDO");
+  try{ await startMic(); }
+  catch(e){
+    this.disabled=false;
+    setStatus("Sin micrófono no hay enlace.","Permite el acceso al micrófono en el navegador y reintenta. En iPhone: Ajustes → Safari → Micrófono.","err","SIN MICRÓFONO");
+    log("Permiso de micrófono denegado o sin dispositivo: "+e.message,"bad");
+    return;
+  }
+  S.want=true; S.sid=Math.random().toString(36).slice(2,10); S.retries=0;
+  $("btnDisconnect").disabled=false;
+  $("roleA").disabled=true; $("roleB").disabled=true; $("room").disabled=true;
+  setStatus("Conectando con el señalizador gratuito…","","wait","CONECTANDO");
+  try{
+    await connectSignaling();
+  }catch(e){
+    S.want=false; this.disabled=false; $("btnDisconnect").disabled=true;
+    $("roleA").disabled=false; $("roleB").disabled=false; $("room").disabled=false;
+    setStatus("No se pudo contactar con el señalizador.",e.message,"err","SIN SEÑALIZACIÓN");
+    log(e.message,"bad");
+    return;
+  }
+  if (S.role==="a") createPc();
+  setStatus(S.role==="a"
+      ? "En la sala como Punto A. Esperando a que el Punto B entre con el mismo código…"
+      : "En la sala como Punto B. Esperando la llamada del Punto A…",
+    "Código de sala: "+room,"wait","ESPERANDO");
+  log("En sala «"+room+"» como Punto "+S.role.toUpperCase()+". Esperando al otro estudio.");
+  startCallLoop();
+});
+$("btnDisconnect").addEventListener("click", function(){
+  sigSend({ type:"bye" });
+  S.want=false; S.connected=false; S.connecting=false;
+  clearInterval(S.callTimer); clearTimeout(retryTimer); retryTimer=null;
+  closePc(false); closeSignaling(); stopStats();
+  $("btnConnect").disabled=false; this.disabled=true;
+  $("roleA").disabled=false; $("roleB").disabled=false; $("room").disabled=false;
+  var tag=$("remoteTag"); tag.textContent="SIN CONECTAR"; tag.className="tag";
+  $("remoteState").textContent="—";
+  setStatus("Desconectado. Elige punto y pulsa CONECTAR cuando quieras volver.","","","SIN ENLACE");
+  log("Desconectado por ti.");
+  resetStats();
+});
+window.addEventListener("beforeunload", function(){ if (S.want) sigSend({type:"bye"}); });
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && S.ctx && S.ctx.state==="suspended") S.ctx.resume();
+  if (!document.hidden && S.want && !S.connected) announcePresence();
+});
+$("studioName").addEventListener("change", sendState);
+
+/* perfiles */
+$("profiles").addEventListener("click", function(ev){
+  var btn=ev.target.closest(".prof"); if (!btn) return;
+  S.profile=btn.getAttribute("data-prof");
+  Array.prototype.forEach.call(this.querySelectorAll(".prof"), function(b){
+    b.setAttribute("aria-pressed", b===btn ? "true":"false");
+  });
+  log("Perfil de transmisión: "+PROFILES[S.profile].label+" ("+Math.round(PROFILES[S.profile].bitrate/1000)+" kbit/s Opus).");
+  if (S.pc){
+    S.pc.getSenders().forEach(function(s){ if (s.track && s.track.kind==="audio") applySenderParams(s); });
+    S.pc.getReceivers().forEach(function(r){
+      if ("jitterBufferTarget" in r){ try{ r.jitterBufferTarget=PROFILES[S.profile].jitter; }catch(e){} }
+    });
+    if (S.connected){
+      if (S.role==="a") makeOffer(false).catch(function(){});
+      else sigSend({ type:"reneg" });
+      log("Renegociando el enlace con el nuevo perfil, sin cortar.");
+    }
+  }
+  sendState();
+});
+
+/* ================= ESTADÍSTICAS REALES ================= */
+function resetStats(){
+  ["stRtt","stJitter","stLoss","stTxBr","stRxBr","stBuffer"].forEach(function(id){
+    $(id).innerHTML="— <small>"+(id==="stLoss"?"%":id.indexOf("Br")>-1?"kbit/s":"ms")+"</small>";
+  });
+  $("stQuality").textContent="—"; $("qFill").style.width="0";
+  $("stQualityD").textContent="Esperando enlace";
+  $("stCodec").textContent="Códec: —"; $("stRoute").textContent="Ruta: —";
+  $("stDur").textContent="00:00"; $("stIce").textContent="ICE: sin iniciar";
+  S.prevStats=null; S.appRtt=null;
+}
+function startStats(){
+  stopStats();
+  S.statsTimer=setInterval(pollStats, 1000); pollStats();
+}
+function stopStats(){ clearInterval(S.statsTimer); S.statsTimer=null; }
+async function pollStats(){
+  if (!S.pc) return;
+  var dur=S.linkStart ? Math.floor((Date.now()-S.linkStart)/1000) : 0;
+  $("stDur").textContent=String(Math.floor(dur/60)).padStart(2,"0")+":"+String(dur%60).padStart(2,"0");
+  var report;
+  try{ report=await S.pc.getStats(); }catch(e){ return; }
+  var inbound=null, outbound=null, pair=null, codec=null, localCand=null, remoteCand=null;
+  report.forEach(function(r){
+    if (r.type==="inbound-rtp" && r.kind==="audio") inbound=r;
+    if (r.type==="outbound-rtp" && r.kind==="audio") outbound=r;
+    if (r.type==="candidate-pair" && (r.state==="succeeded" || r.nominated) && r.currentRoundTripTime!==undefined) pair=r;
+    if (r.type==="codec" && /opus/i.test(r.mimeType||"")) codec=r;
+  });
+  if (pair){
+    report.forEach(function(r){
+      if (r.id===pair.localCandidateId) localCand=r;
+      if (r.id===pair.remoteCandidateId) remoteCand=r;
+    });
+  }
+  var now=performance.now();
+  var rttMs = pair && pair.currentRoundTripTime!==undefined ? pair.currentRoundTripTime*1000 : S.appRtt;
+  if (rttMs!==null && rttMs!==undefined){
+    $("stRtt").innerHTML=Math.round(rttMs)+" <small>ms</small>";
+    $("stRttD").textContent = S.appRtt ? "Red + proceso (ping de control: "+S.appRtt+" ms)" : "Tiempo de red entre estudios";
+  }
+  var lossPct=null, jitterMs=null;
+  if (inbound){
+    jitterMs=(inbound.jitter||0)*1000;
+    $("stJitter").innerHTML=jitterMs.toFixed(1).replace(".",",")+" <small>ms</small>";
+    if (inbound.jitterBufferDelay!==undefined && inbound.jitterBufferEmittedCount)
+      $("stBuffer").innerHTML=Math.round(inbound.jitterBufferDelay/inbound.jitterBufferEmittedCount*1000)+" <small>ms</small>";
+  }
+  if (S.prevStats && inbound && outbound){
+    var dt=(now-S.prevStats.t)/1000;
+    if (dt>0.3){
+      var txBr=(outbound.bytesSent-S.prevStats.txBytes)*8/dt/1000;
+      var rxBr=(inbound.bytesReceived-S.prevStats.rxBytes)*8/dt/1000;
+      $("stTxBr").innerHTML=Math.max(0,Math.round(txBr))+" <small>kbit/s</small>";
+      $("stRxBr").innerHTML=Math.max(0,Math.round(rxBr))+" <small>kbit/s</small>";
+      var lostDelta=(inbound.packetsLost||0)-S.prevStats.lost;
+      var recvDelta=(inbound.packetsReceived||0)-S.prevStats.recv;
+      var total=lostDelta+recvDelta;
+      lossPct = total>0 ? clamp(lostDelta/total*100,0,100) : 0;
+      $("stLoss").innerHTML=lossPct.toFixed(1).replace(".",",")+" <small>%</small>";
+      $("stLossD").textContent=(inbound.packetsLost||0)+" paquetes RX perdidos en total";
+    }
+  }
+  if (inbound && outbound)
+    S.prevStats={ t:now, txBytes:outbound.bytesSent||0, rxBytes:inbound.bytesReceived||0,
+                  lost:inbound.packetsLost||0, recv:inbound.packetsReceived||0 };
+  if (codec) $("stCodec").textContent="Códec: Opus "+(codec.clockRate?Math.round(codec.clockRate/1000)+" kHz":"")+(codec.channels?" · "+(codec.channels===2?"estéreo":"mono"):"");
+  if (localCand){
+    var route = localCand.candidateType==="relay" ? "Vía TURN (retransmitido)"
+      : localCand.candidateType==="srflx" ? "Directo P2P a través de NAT"
+      : localCand.candidateType==="host" ? "Directo P2P (red local)" : "P2P ("+localCand.candidateType+")";
+    $("stRoute").textContent="Ruta: "+route+(localCand.protocol?" · "+localCand.protocol.toUpperCase():"");
+  }
+  /* calidad derivada de datos reales */
+  if (rttMs!==null && rttMs!==undefined){
+    var score=100;
+    score -= clamp((rttMs-60)/6, 0, 35);
+    if (jitterMs!==null) score -= clamp((jitterMs-10)/2.5, 0, 30);
+    if (lossPct!==null) score -= clamp(lossPct*6, 0, 45);
+    score=Math.round(clamp(score,0,100));
+    $("stQuality").textContent=score+" / 100";
+    var fill=$("qFill"); fill.style.width=score+"%";
+    fill.style.background=score>=80?"var(--grn)":score>=55?"var(--amber)":"var(--red)";
+    $("stQualityD").textContent=score>=80?"Excelente para directo":score>=55?"Utilizable, vigila la red":"Pobre: prueba perfil CONEXIÓN INESTABLE";
+  }
+}
+
+/* ================= GRABACIÓN ================= */
+$("btnRec").addEventListener("click", async function(){
+  if (S.rec && S.rec.state!=="inactive"){ S.rec.stop(); return; }
+  ensureAudio();
+  if (!S.micStream){
+    try{ await startMic(); }
+    catch(e){ log("Para grabar hace falta el micrófono: "+e.message,"bad"); return; }
+  }
+  var src=$("recSrc").value;
+  var stream = src==="tx" ? S.nodes.txDest.stream : src==="rx" ? S.nodes.rxDest.stream : S.nodes.mixDest.stream;
+  var mimes=["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"];
+  var mime=mimes.filter(function(m){ return window.MediaRecorder && MediaRecorder.isTypeSupported(m); })[0];
+  if (!window.MediaRecorder){ log("Este navegador no soporta grabación local (MediaRecorder).","bad"); return; }
+  S.recChunks=[];
+  S.rec=new MediaRecorder(stream, mime?{mimeType:mime, audioBitsPerSecond:128000}:undefined);
+  S.rec.ondataavailable=function(ev){ if (ev.data.size) S.recChunks.push(ev.data); };
+  S.rec.onstop=function(){ finishRecording(src, mime||S.rec.mimeType); };
+  S.rec.start(500);
+  S.recStart=Date.now();
+  this.textContent="■ Detener grabación"; this.classList.add("stop");
+  clearInterval(S.recTimer);
+  S.recTimer=setInterval(function(){
+    var s=Math.floor((Date.now()-S.recStart)/1000);
+    $("recTime").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  }, 500);
+  log("Grabando "+(src==="mix"?"la mezcla TX+RX":src==="rx"?"lo recibido":"tu transmisión procesada")+"…");
+});
+function finishRecording(src, mime){
+  clearInterval(S.recTimer);
+  var btn=$("btnRec"); btn.textContent="● Grabar"; btn.classList.remove("stop");
+  var secs=Math.max(1, Math.round((Date.now()-S.recStart)/1000));
+  $("recTime").textContent="00:00";
+  var type=(mime||"audio/webm").split(";")[0];
+  var ext=type.indexOf("mp4")>-1?"m4a":type.indexOf("ogg")>-1?"ogg":"webm";
+  var blob=new Blob(S.recChunks, { type:type });
+  var url=URL.createObjectURL(blob);
+  var d=new Date();
+  var stamp=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+
+    "-"+String(d.getHours()).padStart(2,"0")+"-"+String(d.getMinutes()).padStart(2,"0")+"-"+String(d.getSeconds()).padStart(2,"0");
+  var name="pm-quantum-"+src+"-"+stamp+"."+ext;
+  var list=$("recList");
+  var empty=list.querySelector(".empty"); if (empty) empty.remove();
+  var item=document.createElement("div"); item.className="rec-item";
+  var meta=document.createElement("div"); meta.className="meta";
+  var b=document.createElement("b"); b.textContent=name;
+  var span=document.createElement("span");
+  span.textContent=(src==="mix"?"Mezcla TX+RX":src==="rx"?"Solo recibido":"Solo transmitido")+" · "+
+    Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0")+" · "+Math.round(blob.size/1024)+" KB";
+  meta.appendChild(b); meta.appendChild(span);
+  var audio=document.createElement("audio"); audio.controls=true; audio.src=url; audio.preload="metadata";
+  var dl=document.createElement("a"); dl.className="dl"; dl.href=url; dl.download=name; dl.textContent="Descargar";
+  item.appendChild(meta); item.appendChild(audio); item.appendChild(dl);
+  list.prepend(item);
+  log("Grabación lista: "+name+" ("+Math.round(blob.size/1024)+" KB).","ok");
+}
+
+/* ================= DIAGNÓSTICO ================= */
+function diagLog(msg, cls, first){
+  var box=$("diagLog");
+  if (first) box.innerHTML="";
+  var div=document.createElement("div");
+  div.innerHTML='<span class="t">'+nowTime()+'</span><span class="'+(cls||"")+'"></span>';
+  div.lastChild.textContent=msg;
+  box.appendChild(div); box.scrollTop=box.scrollHeight;
+}
+$("btnDiag").addEventListener("click", async function(){
+  this.disabled=true;
+  diagLog("Ejecutando diagnóstico…","",true);
+  diagLog((window.isSecureContext?"✓":"✗")+" Contexto seguro (HTTPS): "+(window.isSecureContext?"sí":"NO — el micrófono y WebRTC exigen HTTPS"),
+          window.isSecureContext?"ok":"bad");
+  diagLog((window.RTCPeerConnection?"✓":"✗")+" WebRTC disponible: "+(window.RTCPeerConnection?"sí":"no"),
+          window.RTCPeerConnection?"ok":"bad");
+  diagLog((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?"✓":"✗")+" Acceso a micrófono (getUserMedia): "+
+          (navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?"sí":"no"),
+          navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?"ok":"bad");
+  diagLog((typeof mqtt!=="undefined"?"✓":"✗")+" Librería de señalización cargada: "+(typeof mqtt!=="undefined"?"sí":"no (revisa la conexión y recarga)"),
+          typeof mqtt!=="undefined"?"ok":"bad");
+  diagLog("• Elección de salida de audio: "+((window.AudioContext&&"setSinkId" in AudioContext.prototype)?"sí":"no en este navegador (normal en iPhone)"));
+  diagLog("• Grabación local: "+(window.MediaRecorder?"sí":"no"));
+  /* prueba STUN real */
+  diagLog("Probando STUN: buscando tu dirección pública (candidato srflx)…");
+  try{
+    var types=await new Promise(function(resolve){
+      var pc=new RTCPeerConnection({ iceServers:iceServers() });
+      var found={}; var done=false;
+      pc.createDataChannel("diag");
+      pc.onicecandidate=function(ev){
+        if (ev.candidate){
+          var m=ev.candidate.candidate.match(/typ (\w+)/);
+          if (m) found[m[1]]=true;
+        } else if (!done){ done=true; pc.close(); resolve(found); }
+      };
+      pc.createOffer().then(function(o){ return pc.setLocalDescription(o); }).catch(function(){ resolve(found); });
+      setTimeout(function(){ if(!done){ done=true; try{pc.close();}catch(e){} resolve(found); } }, 5000);
+    });
+    var list=Object.keys(types);
+    if (types.srflx) diagLog("✓ STUN responde y tu red permite P2P directo (candidatos: "+list.join(", ")+").","ok");
+    else if (types.host) diagLog("⚠ Solo candidatos locales ("+list.join(", ")+"): STUN no respondió. En la misma red local funcionará; entre redes distintas puede fallar sin TURN.","warn");
+    else diagLog("✗ Sin candidatos ICE: esta red parece bloquear WebRTC/UDP. Prueba con datos móviles.","bad");
+    if (types.relay) diagLog("✓ Hay candidato TURN (relay): incluso con NAT dura debería conectar.","ok");
+  }catch(e){ diagLog("✗ Prueba STUN falló: "+e.message,"bad"); }
+  diagLog("Diagnóstico terminado. Para la prueba definitiva: conecta con otro equipo en otra red.");
+  this.disabled=false;
+});
+
+/* ================= CONFIGURACIÓN (descargar/cargar) ================= */
+function collectConfig(){
+  return {
+    app:"PM Quantum Audio", version:1, role:S.role, room:roomCode(),
+    studioName:$("studioName").value, profile:S.profile, echo:S.echo,
+    gainIn:$("gainIn").value, gainOut:$("gainOut").value, monitor:$("monitorLvl").value,
+    hpf:$("hpf").value, comp:$("compAmt").value,
+    eqLow:$("eqLow").value, eqMid:$("eqMid").value, eqHigh:$("eqHigh").value,
+    limiter:$("btnLimiter").getAttribute("aria-pressed")==="true",
+    sig:$("sigSel").value, sigUrl:$("sigUrl").value, turnUrl:$("turnUrl").value, turnUser:$("turnUser").value
+  };
+}
+$("btnCfgDown").addEventListener("click", function(){
+  var blob=new Blob([JSON.stringify(collectConfig(), null, 2)], {type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="pm-quantum-audio-config.json"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  log("Configuración descargada (sin la clave TURN, por seguridad).","ok");
+});
+$("btnCfgUp").addEventListener("click", function(){ $("cfgFile").click(); });
+$("cfgFile").addEventListener("change", function(){
+  var file=this.files[0]; if (!file) return;
+  file.text().then(function(text){
+    var c=JSON.parse(text);
+    if (c.app!=="PM Quantum Audio") throw new Error("Ese archivo no es una configuración de PM Quantum Audio.");
+    if (!S.want){ setRole(c.role==="b"?"b":"a"); if (c.room) $("room").value=c.room; }
+    $("studioName").value=c.studioName||"";
+    $("gainIn").value=c.gainIn; $("gainOut").value=c.gainOut; $("monitorLvl").value=c.monitor;
+    $("hpf").value=c.hpf; $("compAmt").value=c.comp;
+    $("eqLow").value=c.eqLow; $("eqMid").value=c.eqMid; $("eqHigh").value=c.eqHigh;
+    if (typeof c.limiter==="boolean" && (c.limiter!==($("btnLimiter").getAttribute("aria-pressed")==="true"))) $("btnLimiter").click();
+    if (typeof c.echo==="boolean" && c.echo!==S.echo) $("btnEcho").click();
+    if (c.sig) $("sigSel").value=c.sig;
+    $("sigUrl").value=c.sigUrl||""; $("turnUrl").value=c.turnUrl||""; $("turnUser").value=c.turnUser||"";
+    if (c.profile && PROFILES[c.profile]){
+      var btn=document.querySelector('.prof[data-prof="'+c.profile+'"]');
+      if (btn) btn.click();
+    }
+    syncCtlLabels(); ensureAudio(); applyDsp(); applyLevels();
+    log("Configuración cargada.","ok");
+  }).catch(function(e){ log("No se pudo cargar la configuración: "+e.message,"bad"); });
+  this.value="";
+});
+
+/* copiar worker / descargar página */
+$("btnCopyWorker").addEventListener("click", function(){
+  var code=$("workerCode").textContent;
+  function done(){ $("btnCopyWorker").textContent="¡Código copiado!"; setTimeout(function(){ $("btnCopyWorker").textContent="Copiar código del Worker"; },2000); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done,function(){ fallbackCopy(code); done(); });
+  else { fallbackCopy(code); done(); }
+});
+$("btnDownloadPage").addEventListener("click", function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html], {type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download="index.html"; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  log("Página descargada como index.html, lista para el repositorio pm-quantum-audio en GitHub Pages.","ok");
+});
+</script>
+</body>
+</html>
