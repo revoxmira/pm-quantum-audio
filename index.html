@@ -383,14 +383,11 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
   background:rgba(0,140,255,.07);border-radius:12px;padding:2px 3px 2px 9px}
 .lc-chip.sel{border-color:var(--neon);background:rgba(0,191,255,.2)}
 .lc-chip.playing{box-shadow:0 0 12px rgba(0,191,255,.55)}
-.lc-chip .lc-chip-name{flex:1 1 auto;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);font-size:12.5px;font-weight:600;
-  padding:5px 2px;min-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-chip .lc-chip-name{flex:1 1 auto;min-width:0;text-align:left;border:0;background:transparent;color:var(--ink);font-size:14px;font-weight:600;
+  padding:7px 2px;min-height:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lc-chip .lc-chip-x{border:0;background:rgba(255,255,255,.1);color:#d6f2ff;width:26px;height:26px;min-height:26px;
   border-radius:50%;font-size:14px;line-height:1;display:grid;place-items:center}
 .lc-row2{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:8px}
-.lc-tgl{width:100%;border:1px solid rgba(120,210,255,.32);background:transparent;color:var(--mut2);border-radius:10px;
-  padding:6px 6px;min-height:32px;font-size:11.5px;font-weight:600;white-space:nowrap}
-.lc-tgl[aria-pressed=true]{border-color:var(--neon);color:#d6f2ff;background:rgba(0,191,255,.16)}
 .lc-miccut{position:absolute;top:-11px;right:12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#fff;
   background:#d92c20;border-radius:8px;padding:4px 9px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
 .luci-bottom{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 2px}
@@ -551,8 +548,6 @@ body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#0d3358;col
       </div>
       <div class="lc-chips" id="lcChips" aria-label="Lista de cortes"></div>
       <div class="lc-row2">
-        <button class="lc-tgl" id="lcAuto" type="button" aria-pressed="true">Siguiente: SÍ</button>
-        <button class="lc-tgl" id="lcLoop" type="button" aria-pressed="false">Repetir: NO</button>
         <label class="lc-volwrap"><span class="lc-vol-top">VOL <span id="lcVolVal">0 dB</span></span>
           <input type="range" id="lcVol" min="-24" max="6" step="0.5" value="0" aria-label="Volumen de la cartuchera">
         </label>
@@ -1546,10 +1541,6 @@ function lcUi(){
     : '<path d="M7 4.5v15l13-7.5z" fill="#fff"/>';
   $("lcPlay").setAttribute("aria-label", LC.playing ? "Parar el corte" : "Lanzar el corte elegido");
   $("lcPrev").disabled = $("lcNext").disabled = LC.items.length < 2;
-  $("lcAuto").setAttribute("aria-pressed", LC.auto ? "true" : "false");
-  $("lcAuto").textContent = "Siguiente: " + (LC.auto ? "SÍ" : "NO");
-  $("lcLoop").setAttribute("aria-pressed", LC.loop ? "true" : "false");
-  $("lcLoop").textContent = "Repetir: " + (LC.loop ? "SÍ" : "NO");
   $("lcVolVal").textContent = LC.volDb.toFixed(1).replace("-", "−").replace(".0", "") + " dB";
 }
 function renderLcChips(){
@@ -1688,12 +1679,6 @@ $("lcPlay").addEventListener("click", function(){
 });
 $("lcPrev").addEventListener("click", function(){ stepLc(-1); });
 $("lcNext").addEventListener("click", function(){ stepLc(1); });
-$("lcAuto").addEventListener("click", function(){ LC.auto = !LC.auto; lcUi(); });
-$("lcLoop").addEventListener("click", function(){
-  LC.loop = !LC.loop;
-  if (LC.source) LC.source.loop = LC.loop;
-  lcUi();
-});
 $("lcVol").addEventListener("input", function(){
   LC.volDb = clamp(parseFloat(this.value), -24, 6);
   if (LC.gain && S.ctx)
