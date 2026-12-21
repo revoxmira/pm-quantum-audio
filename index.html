@@ -249,92 +249,180 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
 .view-pick button[aria-pressed=true]{background:linear-gradient(180deg,#35f276,#17b84e);color:#04150a}
 .view-pick button#viewLite[aria-pressed=true]{background:linear-gradient(180deg,#ffb03a,#ff8a1e);color:#2a1500}
 
-/* ---------- vista Lite (emisor reducido) ---------- */
+/* ---------- vista Lite estilo LUCI: una sola pantalla, sin deslizar ---------- */
 body:not(.lite) .lite-only{display:none!important}
 body.lite .normal-only{display:none!important}
-body.lite .wrap{max-width:780px}
+body.lite{height:100vh;height:100dvh;overflow:hidden;
+  background:
+    radial-gradient(700px 420px at 50% -8%,rgba(255,46,126,.20),transparent 62%),
+    radial-gradient(900px 600px at 85% 108%,rgba(64,40,160,.35),transparent 60%),
+    linear-gradient(180deg,#2b1233 0%,#1a1030 42%,#0c1029 100%)}
+body.lite .wrap{max-width:520px;height:100vh;height:100dvh;display:flex;flex-direction:column;
+  padding:10px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.lite .rack-head{flex:0 0 auto;flex-wrap:nowrap;padding:7px 10px;border-radius:16px;gap:8px;
+  background:rgba(24,14,42,.72);border-color:rgba(255,46,126,.35)}
+body.lite .brand{gap:8px;min-width:0}
+body.lite .head-status{margin-left:auto;flex-wrap:nowrap;gap:0}
 body.lite .brand p{display:none}
-body.lite .brand h1{font-size:27px}
-body.lite .logo{width:42px;height:42px}
-body.lite .clock{display:none}
-.lite-panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
-  border-top:4px solid var(--org);border-radius:var(--radius);padding:14px;margin-top:14px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-.lite-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:end}
-.lite-top>div{min-width:0}
-.lite-room input{min-width:0}
-.lite-role{display:flex;background:#0a0c0e;border:1.5px solid var(--line2);border-radius:11px;padding:3px}
-.lite-role button{border:0;background:transparent;border-radius:8px;padding:8px 14px;min-height:44px;flex:1 1 0;min-width:0;white-space:nowrap;
-  font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;letter-spacing:.05em;color:var(--mut)}
-.lite-role button[aria-pressed=true]{background:var(--grn-d);color:#b9ffd2;box-shadow:inset 0 0 0 1.5px var(--grn)}
-.lite-role button:disabled{opacity:.45;cursor:not-allowed}
-.lite-connect{width:100%;margin-top:12px;font-size:29px!important;padding:14px 20px!important}
-.lite-status{margin-top:10px}
-.lite-faders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.lite-fader{background:#07090b;border:1px solid var(--line);border-radius:12px;padding:13px 12px 12px;text-align:center}
-.lite-fader h2{font-family:"Barlow Condensed",sans-serif;font-size:25px;letter-spacing:.12em;margin:0;line-height:1}
-.lite-fader.mic h2{color:var(--grn)} .lite-fader.ret h2{color:var(--blu)}
-.lite-fader .lf-val{font-family:"IBM Plex Mono",monospace;font-size:17px;margin:4px 0 10px}
-.lite-fader .lf-val small{color:var(--dim);font-size:11.5px}
-.lf-body{display:flex;justify-content:center;align-items:stretch;gap:12px}
-.vsegs{display:flex;flex-direction:column-reverse;gap:2px;height:228px;width:26px}
-.vsegs .seg{flex:1;width:100%;min-width:0;min-height:3px}
-.lf-slider{display:flex;align-items:stretch;gap:6px}
-.lf-slider input[type=range]{writing-mode:vertical-lr;direction:rtl;width:44px;height:228px;margin:0;cursor:pointer}
-.lf-scale{display:flex;flex-direction:column;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
-  font-size:10.5px;color:var(--dim);padding:2px 0;text-align:left}
-.lite-fader .btn{width:100%;margin-top:12px}
-.lite-small-row{display:flex;gap:10px;margin-top:12px}
-.lite-small-row .btn{flex:1 1 0}
-/* cartucheras dentro de Lite: compactas, las tres en fila */
-body.lite #panelCarts{padding:13px}
-body.lite #panelCarts>h2{font-size:19px}
-body.lite #panelCarts .cart-note{display:none}
-body.lite .carts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
-body.lite .cart{flex-direction:column;gap:8px;padding:9px;min-width:0}
-body.lite .cart-head{font-size:14.5px;margin-bottom:7px;flex-wrap:wrap}
-body.lite .cart-head .tag{font-size:9.5px;padding:2px 6px}
-body.lite .cart-pad{min-height:122px;padding:9px;gap:5px}
-body.lite .cart-wave{height:28px}
-body.lite .cart-name{font-size:13.5px}
-body.lite .cart-action{font-size:19px}
-body.lite .cart-count{font-size:20px}
-body.lite .cart-dur{font-size:11px}
-body.lite .cart-controls{gap:6px;margin-top:8px}
-body.lite .cart-controls .btn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:11.5px;min-height:36px;overflow-wrap:anywhere}
-body.lite .cart-fader{flex-direction:row;width:auto;gap:8px}
-body.lite .cart-fader input[type=range].cart-vol{writing-mode:horizontal-tb;direction:ltr;
-  flex:1 1 auto;width:auto;height:32px;min-width:0}
-body.lite .cart-fader-lbl{display:none}
+body.lite .brand h1{font-size:16px;white-space:nowrap}body.lite .brand h1 .a{display:none}
+body.lite .brand h1 .pm{color:#ff2e7e}
+body.lite .logo{width:26px;height:26px;border-radius:9px;background:rgba(255,46,126,.12);border-color:rgba(255,46,126,.4)}
+body.lite .clock,body.lite .led-wrap{display:none}
+body.lite .view-pick{background:rgba(10,6,24,.8);border-color:rgba(255,255,255,.18)}
+body.lite .view-pick{padding:3px}body.lite .view-pick .vp-lbl{display:none}body.lite .view-pick button{padding:6px 9px;min-height:36px;font-size:16px;color:#cdb9dd}
+body.lite .view-pick button#viewLite[aria-pressed=true]{background:linear-gradient(180deg,#ff5c9c,#ff2e7e);color:#fff;box-shadow:0 0 14px rgba(255,46,126,.65)}
+body.lite .view-pick button#viewNormal[aria-pressed=true]{background:#3a2b55;color:#fff}
 
-@media(max-width:640px){
-  /* en el móvil las cartucheras Lite van apiladas y anchas, fáciles de pinchar */
-  body.lite .carts{grid-template-columns:1fr;gap:10px}
-  body.lite .cart{flex-direction:row;gap:10px;padding:11px}
-  body.lite .cart-head{font-size:17px}
-  body.lite .cart-pad{min-height:104px;padding:11px}
-  body.lite .cart-wave{height:34px}
-  body.lite .cart-name{font-size:15.5px}
-  body.lite .cart-action{font-size:23px}
-  body.lite .cart-count{font-size:24px}
-  body.lite .cart-controls .btn{font-size:13.5px;padding:7px 6px}
-  body.lite .cart-fader{flex-direction:column;width:52px;gap:6px}
-  body.lite .cart-fader input[type=range].cart-vol{writing-mode:vertical-lr;direction:rtl;
-    flex:none;width:38px;height:128px}
-  body.lite .cart-fader-lbl{display:block}
-  body.lite #panelCarts>h2{font-size:17.5px}
-  body.lite #panelCarts .btn-row{display:grid;grid-template-columns:1.7fr 1fr}
-  body.lite #panelCarts .btn-row .btn{font-size:14px;padding:9px 8px}
+.luci{--pink:#ff2e7e;--pink2:#ff5c9c;--ink:#f7eefc;--mut2:#bfa9d4;
+  flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;gap:8px;
+  margin-top:10px;padding:12px 14px 10px;border-radius:22px;color:var(--ink);
+  background:linear-gradient(180deg,rgba(43,20,56,.82),rgba(18,14,44,.88));
+  border:1px solid rgba(255,92,156,.28);box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.luci-top{flex:0 0 auto;display:flex;align-items:center;gap:10px;min-width:0}
+.luci-top .bcast{flex:0 0 auto;color:var(--pink);filter:drop-shadow(0 0 6px rgba(255,46,126,.8))}
+.luci-title{flex:1 1 auto;min-width:0}
+.luci-title b{display:block;font-size:16px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.luci-title span{display:block;font-size:11px;letter-spacing:.09em;color:var(--mut2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.luci-timer{flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:23px;font-weight:500;color:#e9dcf5}
+.luci-meters{flex:0 0 auto;display:flex;flex-direction:column;gap:5px}
+.luci-meter-row{display:flex;align-items:center;gap:9px}
+.luci-meter-row .mlbl{flex:0 0 34px;font-size:15px;font-weight:600;letter-spacing:.06em;color:#e9dcf5;display:flex;align-items:center;gap:5px}
+.luci-meter-row .mlbl .dot{width:9px;height:9px;border-radius:50%;background:#39424d;flex:0 0 auto}
+.luci-meter-row .mlbl .dot.on{background:#2ee66b;box-shadow:0 0 8px rgba(46,230,107,.9)}
+.luci-meter{flex:1 1 auto;display:flex;gap:2px;height:15px;min-width:0}
+.luci-meter .seg{flex:1 1 0;min-width:2px;background:rgba(255,255,255,.13);border-radius:1.5px}
+.luci-meter .seg.on{background:var(--pink);box-shadow:0 0 6px rgba(255,46,126,.75)}
+.luci-meter .seg.peak{outline:1.5px solid rgba(255,255,255,.9);outline-offset:-1px}
+.luci-db{flex:0 0 58px;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mut2)}
+.luci-scale{display:flex;justify-content:space-between;margin-left:43px;margin-right:67px;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--mut2);line-height:1}
+.luci-mainwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px}
+.luci-mainbtn{width:84px;height:84px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 38%,#ff6fa5,#ff2e7e 62%,#e0115f);
+  box-shadow:0 0 34px rgba(255,46,126,.75),0 10px 24px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.35);
+  transition:transform .12s,filter .15s,box-shadow .15s}
+.luci-mainbtn:active{transform:scale(.96)}
+.luci-mainbtn.is-off{filter:saturate(.45) brightness(.72);box-shadow:0 0 14px rgba(255,46,126,.35),0 10px 24px rgba(0,0,0,.45)}
+.luci-mainbtn.is-wait{animation:luciPulse 1.1s infinite}
+.luci-mainbtn.is-muted{filter:saturate(.25) brightness(.6)}
+@keyframes luciPulse{50%{box-shadow:0 0 12px rgba(255,46,126,.35),0 10px 24px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion:reduce){.luci-mainbtn.is-wait{animation:none}.luci-mainbtn{transition:none}}
+.luci-mainlbl{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.12em;line-height:1.1;text-align:center}
+.luci-status{font-size:12px;color:var(--mut2);text-align:center;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.luci-faders{flex:1 1 auto;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:stretch}
+.luci-fcol{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;min-width:0}
+.luci-flbl{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--mut2);text-align:center;white-space:nowrap}
+.luci-flbl span{color:var(--ink);font-family:"IBM Plex Mono",monospace;letter-spacing:0}
+.luci-fader{position:relative;flex:1 1 auto;min-height:92px;width:86px;max-width:100%;touch-action:none;cursor:pointer;border-radius:12px}
+.luci-fader:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
+.luci-fader::before,.luci-fader::after{content:"";position:absolute;top:8px;bottom:8px;width:20px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 2px,transparent 2px 16.66%)}
+.luci-fader::before{left:2px}.luci-fader::after{right:2px}
+.lf-track{position:absolute;left:50%;top:4px;bottom:4px;width:15px;transform:translateX(-50%);
+  background:#07040f;border-radius:8px;box-shadow:inset 0 2px 6px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.lf-knob{position:absolute;left:50%;width:48px;height:56px;transform:translate(-50%,-50%);border-radius:9px;
+  background:linear-gradient(180deg,#c9ced6,#8d939e 48%,#6f757f 52%,#9aa0aa);
+  box-shadow:0 6px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.7);pointer-events:none}
+.lf-knob::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:3.5px;transform:translateY(-50%);
+  background:var(--pink);border-radius:2px;box-shadow:0 0 7px rgba(255,46,126,.9)}
+.luci-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;color:var(--pink)}
+.luci-logo .wifi{filter:drop-shadow(0 0 8px rgba(255,46,126,.75))}
+.luci-logo b{font-size:16.5px;font-weight:300;letter-spacing:.13em;white-space:nowrap;color:#f3e8fa;line-height:1;text-align:center}
+.luci-logo b small{font-size:12px;letter-spacing:.08em;color:var(--pink2);vertical-align:super}
+.luci-logo span{font-size:10px;letter-spacing:.3em;color:var(--mut2);text-transform:uppercase}
+/* cartuchera única con varios cortes */
+.lc{position:relative;flex:0 0 auto;border:1px solid rgba(255,92,156,.4);border-radius:16px;padding:9px 11px 8px;
+  background:rgba(12,7,28,.55)}
+.lc.dragover{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,46,126,.45)}
+.lc-head{display:flex;align-items:center;gap:9px;min-width:0}
+.lc-title{font-family:"Barlow Condensed",sans-serif;font-size:16.5px;font-weight:700;letter-spacing:.14em;color:var(--pink2)}
+.lc-head .lc-n{font-size:12px;color:var(--mut2);white-space:nowrap}
+.lc-volwrap{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--mut2)}
+.lc-volwrap input[type=range]{flex:1 1 auto;min-width:30px;height:30px;accent-color:var(--pink);margin:0}
+.lc-volwrap span{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);white-space:nowrap}
+.lc-add{flex:0 0 auto;border:1.5px solid var(--pink);background:rgba(255,46,126,.16);color:#ffd3e4;
+  border-radius:10px;padding:6px 9px;min-height:36px;font-weight:700;font-size:12.5px;letter-spacing:.03em}
+.lc-main{display:flex;align-items:center;gap:7px;margin-top:6px;min-width:0}
+.lc-nav{flex:0 0 auto;width:37px;height:37px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.07);color:#fff;display:grid;place-items:center}
+.lc-nav:disabled{opacity:.35}
+.lc-play{flex:0 0 auto;width:49px;height:49px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 38%,#ff6fa5,#ff2e7e 65%,#e0115f);
+  box-shadow:0 0 20px rgba(255,46,126,.65),0 6px 14px rgba(0,0,0,.45)}
+.lc-play:active{transform:scale(.96)}
+.lc-info{flex:1 1 auto;min-width:0}
+.lc-name{font-weight:700;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-sub{font-size:11.5px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-progress{height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:5px}
+.lc-progress i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px}
+.lc-count{flex:0 0 auto;font-family:"IBM Plex Mono",monospace;font-size:17.5px;font-weight:600;line-height:1}
+.lc-count.urgent{color:#ff3b30;animation:cartblink .5s steps(2,start) infinite}
+@media (prefers-reduced-motion:reduce){.lc-count.urgent{animation:none}}
+.lc-chips{display:flex;gap:7px;margin-top:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px;scrollbar-width:none}
+.lc-chips::-webkit-scrollbar{display:none}
+.lc-empty{flex:1 1 auto;text-align:center;color:var(--mut2);font-size:13px;border:1.5px dashed rgba(255,92,156,.45);
+  border-radius:10px;padding:9px 8px;background:transparent;width:100%}
+.lc-chip{flex:0 0 auto;display:flex;align-items:center;gap:2px;max-width:190px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.06);border-radius:99px;padding:3px 4px 3px 12px}
+.lc-chip.sel{border-color:var(--pink);background:rgba(255,46,126,.2)}
+.lc-chip.playing{box-shadow:0 0 12px rgba(255,46,126,.55)}
+.lc-chip .lc-chip-name{border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:600;
+  padding:5px 2px;min-height:32px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-chip .lc-chip-x{border:0;background:rgba(255,255,255,.1);color:#ffd3e4;width:26px;height:26px;min-height:26px;
+  border-radius:50%;font-size:14px;line-height:1;display:grid;place-items:center}
+.lc-row2{display:flex;align-items:center;gap:7px;margin-top:7px;flex-wrap:nowrap}
+.lc-tgl{border:1px solid rgba(255,255,255,.22);background:transparent;color:var(--mut2);border-radius:99px;
+  padding:6px 9px;min-height:33px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.lc-tgl[aria-pressed=true]{border-color:var(--pink);color:#ffd3e4;background:rgba(255,46,126,.16)}
+.lc-miccut{position:absolute;top:-11px;right:12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#fff;
+  background:#d92c20;border-radius:8px;padding:4px 9px;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+.luci-bottom{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.luci-round{width:58px;height:58px;border-radius:50%;border:0;color:#1d0a18;display:grid;place-items:center;position:relative;
+  background:radial-gradient(circle at 50% 38%,#ff6fa5,#ff2e7e 65%,#e0115f);
+  box-shadow:0 0 22px rgba(255,46,126,.6),0 8px 16px rgba(0,0,0,.45)}
+.luci-round:active{transform:scale(.96)}
+.luci-round.muted{filter:saturate(.2) brightness(.55)}
+.luci-round.muted::after{content:"";position:absolute;left:10px;right:10px;top:50%;height:4px;border-radius:2px;
+  background:#fff;transform:rotate(-38deg);box-shadow:0 0 6px rgba(0,0,0,.6)}
+.luci-burger{width:64px;height:52px;border:0;background:transparent;color:#f3e8fa;display:grid;place-items:center;border-radius:12px}
+.luci-burger:active{background:rgba(255,255,255,.08)}
+/* menú hamburguesa: sala, punto y ajustes */
+.luci-menu-back{position:absolute;inset:0;background:rgba(5,2,14,.62);border-radius:22px;z-index:5}
+.luci-menu{position:absolute;left:0;right:0;bottom:0;z-index:6;border-radius:22px 22px 20px 20px;
+  background:linear-gradient(180deg,#331a44,#1b1238);border-top:1.5px solid rgba(255,92,156,.55);
+  padding:14px 16px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  box-shadow:0 -18px 40px rgba(0,0,0,.55);max-height:86%;overflow-y:auto}
+.luci-menu h3{margin:0 0 10px;font-family:"Barlow Condensed",sans-serif;font-size:22px;letter-spacing:.1em;color:#ffd3e4}
+.luci-menu label.f{color:var(--mut2)}
+.luci-menu input[type=text]{background:rgba(8,4,20,.75);border-color:rgba(255,92,156,.45);color:var(--ink)}
+.lite-role{display:flex;background:rgba(8,4,20,.8);border:1.5px solid rgba(255,92,156,.45);border-radius:11px;padding:3px}
+.lite-role button{border:0;background:transparent;border-radius:8px;padding:8px 2px;min-height:44px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;
+  font-family:"Barlow Condensed",sans-serif;font-size:16.5px;font-weight:700;letter-spacing:.02em;color:var(--mut2)}
+.lite-role button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:0 0 12px rgba(255,46,126,.55)}
+.lite-role button:disabled{opacity:.45;cursor:not-allowed}
+.luci-menu .row{gap:8px}
+.luci-menu .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:var(--ink)}
+.luci-menu .btn[aria-pressed=true]{border-color:var(--pink);background:rgba(255,46,126,.2);color:#ffd3e4}
+.luci-menu .btn.stop{background:linear-gradient(180deg,#ff5a4e,#d92c20);border-color:#d92c20;color:#fff;font-size:20px}
+@media(max-height:700px){
+  .luci{gap:6px;padding:10px 12px 8px}
+  .luci-mainbtn{width:72px;height:72px}
+  .luci-mainlbl{font-size:17px}
+  .luci-faders{min-height:104px}
+  .luci-fader{min-height:80px}
+  .lf-knob{height:46px;width:42px}
+  .luci-round{width:54px;height:54px}
+  .luci-logo b{font-size:17px}
+  .lc-play{width:50px;height:50px}.lc-nav{width:40px;height:40px}
+  .luci-title b{font-size:17px}.luci-timer{font-size:20px}
 }
-@media(max-width:560px){
-  .view-pick button{padding:8px 13px;font-size:19px}
-  .view-pick .vp-lbl{display:none}
-  .lite-top{grid-template-columns:minmax(0,1fr) auto}
-  .lite-role button{padding:8px 4px;font-size:18px}
-  .lite-top .lite-room{grid-column:1/-1;order:3}
-  .vsegs{height:186px}
-  .lf-slider input[type=range]{height:186px}
-  .lite-fader h2{font-size:22px}
+@media(max-height:560px){
+  .luci-status{display:none}
+  .luci-mainbtn{width:58px;height:58px}
+  .luci-logo span{display:none}
+  .lc-chips{display:none}
+  .luci-faders{min-height:84px}
+  .luci-fader{min-height:64px}
 }
 @media(max-width:560px){
   .brand h1{font-size:28px}.logo{width:44px;height:44px}
@@ -368,66 +456,136 @@ body.lite .cart-fader-lbl{display:none}
     </div>
   </header>
 
-  <!-- ======= VISTA LITE · EMISOR REDUCIDO (mismo motor que la normal) ======= -->
-  <section class="lite-panel lite-only" aria-labelledby="h-lite">
-    <h2 id="h-lite" style="position:absolute;left:-9999px">PM Quantum Lite · emisor reducido</h2>
-    <div class="lite-top">
-      <div>
-        <label class="f">Tu punto</label>
-        <div class="lite-role" role="group" aria-label="Elige tu punto">
-          <button id="liteRoleA" type="button" aria-pressed="true">PUNTO A</button>
-          <button id="liteRoleB" type="button" aria-pressed="false">PUNTO B</button>
-        </div>
+<!-- ======= VISTA LITE · estilo LUCI, una sola pantalla (mismo motor) ======= -->
+  <section class="luci lite-only" id="liteStage" aria-label="PM Quantum Lite">
+    <div class="luci-top">
+      <svg class="bcast" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="#ff2e7e"/><path d="M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7M6 18a8.5 8.5 0 0 1 0-12M18 6a8.5 8.5 0 0 1 0 12" stroke="#ff2e7e" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <div class="luci-title">
+        <b id="liteTitle">PM Quantum</b>
+        <span id="liteSub">Punto A · Estudio central</span>
       </div>
-      <div class="lite-room">
-        <label class="f" for="liteRoom">Código de sala (igual en los dos)</label>
-        <input class="mono" type="text" id="liteRoom" aria-label="Código de sala" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
-      </div>
-      <button class="btn blue" id="liteRoomCopy" type="button">Copiar</button>
+      <div class="luci-timer" id="liteTimer" aria-label="Duración del enlace">00:00</div>
     </div>
 
-    <button class="btn go lite-connect" id="liteConnect" type="button">● CONECTAR</button>
-
-    <div class="status-line lite-status" role="status" aria-live="polite">
-      <span class="led" id="liteLed"></span>
-      <span class="msg" id="liteStatusMsg">Listo. Elige tu punto, comparte el código y pulsa CONECTAR en los dos equipos.</span>
-    </div>
-
-    <div class="lite-faders">
-      <div class="lite-fader mic">
-        <h2>MICRO</h2>
-        <div class="lf-val"><span id="liteGainInVal">0 dB</span> · <span id="liteTxDb">−∞ <small>dBFS</small></span></div>
-        <div class="lf-body">
-          <div class="vsegs" id="liteTxSegs" aria-hidden="true"></div>
-          <div class="lf-slider">
-            <input type="range" id="liteGainIn" min="-24" max="30" step="0.5" value="0" orient="vertical" aria-label="Nivel de micrófono">
-            <div class="lf-scale"><span>+30</span><span>0</span><span>−24</span></div>
-          </div>
-        </div>
-        <button class="btn toggle-red" id="liteMuteTx" aria-pressed="false" type="button">Silenciar micro</button>
+    <div class="luci-meters" aria-hidden="true">
+      <div class="luci-meter-row">
+        <span class="mlbl">OUT</span>
+        <div class="luci-meter" id="liteOutSegs"></div>
+        <span class="luci-db" id="liteOutDb">−∞ dB</span>
       </div>
-      <div class="lite-fader ret">
-        <h2>RETORNO</h2>
-        <div class="lf-val"><span id="liteGainOutVal">0 dB</span> · <span id="liteRxDb">−∞ <small>dBFS</small></span></div>
-        <div class="lf-body">
-          <div class="vsegs" id="liteRxSegs" aria-hidden="true"></div>
-          <div class="lf-slider">
-            <input type="range" class="blue" id="liteGainOut" min="-36" max="12" step="0.5" value="0" orient="vertical" aria-label="Nivel de retorno">
-            <div class="lf-scale"><span>+12</span><span>0</span><span>−36</span></div>
-          </div>
-        </div>
-        <button class="btn toggle-red" id="liteMuteRx" aria-pressed="false" type="button">Silenciar retorno</button>
+      <div class="luci-scale"><span>-70</span><span>-42</span><span>-28</span><span>-23</span><span>-18</span><span>-13</span><span>-8</span><span>-4</span><span>0</span></div>
+      <div class="luci-meter-row">
+        <span class="mlbl"><span class="dot" id="liteInDot"></span>IN</span>
+        <div class="luci-meter" id="liteInSegs"></div>
+        <span class="luci-db" id="liteInDb">−∞ dB</span>
       </div>
     </div>
 
-    <div class="lite-small-row">
-      <button class="btn toggle-grn" id="liteMicTest" aria-pressed="false" type="button">Probar micrófono</button>
-      <button class="btn toggle-org" id="liteEcho" aria-pressed="false" type="button">Eco y ruido: NO</button>
+    <div class="luci-mainwrap">
+      <button class="luci-mainbtn is-off" id="liteMainBtn" type="button" aria-label="Conectar"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 17.5V21M8.5 21h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="luci-mainlbl" id="liteMainLbl">CONECTAR</div>
+      <div class="luci-status" id="liteStatusMsg" role="status" aria-live="polite">Elige tu punto y el código de sala en el menú ≡ y pulsa CONECTAR en los dos equipos.</div>
+    </div>
+
+    <div class="luci-faders">
+      <div class="luci-fcol">
+        <div class="luci-flbl">RETORNO <span id="liteGainOutVal">0 dB</span></div>
+        <div class="luci-fader" id="liteGainOut" role="slider" tabindex="0" aria-label="Nivel de retorno (auriculares)" aria-valuemin="-36" aria-valuemax="12" aria-valuenow="0">
+          <div class="lf-track"></div><div class="lf-knob"></div>
+        </div>
+      </div>
+      <div class="luci-logo" aria-hidden="true">
+        <svg class="wifi" width="58" height="36" viewBox="0 0 74 46" fill="none"><path d="M8 16a44 44 0 0 1 58 0" stroke="#ff2e7e" stroke-width="6" stroke-linecap="round"/><path d="M18 27a30 30 0 0 1 38 0" stroke="#ff2e7e" stroke-width="6" stroke-linecap="round"/><path d="M28 37a16 16 0 0 1 18 0" stroke="#ff2e7e" stroke-width="6" stroke-linecap="round"/></svg>
+        <b>PM QUANTUM<small>lite</small></b>
+        <span>Audio IP</span>
+      </div>
+      <div class="luci-fcol">
+        <div class="luci-flbl">MICRO <span id="liteGainInVal">0 dB</span></div>
+        <div class="luci-fader" id="liteGainIn" role="slider" tabindex="0" aria-label="Nivel de micrófono" aria-valuemin="-24" aria-valuemax="30" aria-valuenow="0">
+          <div class="lf-track"></div><div class="lf-knob"></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="lc" id="liteCart" aria-label="Cartuchera de cortes">
+      <div class="lc-head">
+        <span class="lc-title">CARTUCHERA</span>
+        <span class="lc-n" id="lcCountLbl">0 cortes</span>
+        <button class="lc-add" id="lcAdd" type="button" style="margin-left:auto">+ AÑADIR CORTES</button>
+      </div>
+      <div class="lc-main">
+        <button class="lc-nav" id="lcPrev" type="button" aria-label="Corte anterior" disabled>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M19 5.5v13L9.5 12z" fill="#fff"/></svg>
+        </button>
+        <button class="lc-play" id="lcPlay" type="button" aria-label="Lanzar el corte elegido">
+          <svg id="lcPlayIcon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="#fff"/></svg>
+        </button>
+        <button class="lc-nav" id="lcNext" type="button" aria-label="Corte siguiente" disabled>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M5 5.5v13L14.5 12z" fill="#fff"/></svg>
+        </button>
+        <div class="lc-info">
+          <div class="lc-name" id="lcName">Sin cortes</div>
+          <div class="lc-sub" id="lcSub">Toca + AÑADIR</div>
+          <div class="lc-progress"><i id="lcProgress"></i></div>
+        </div>
+        <div class="lc-count" id="lcCount">--:--</div>
+      </div>
+      <div class="lc-chips" id="lcChips"></div>
+      <div class="lc-row2">
+        <button class="lc-tgl" id="lcAuto" type="button" aria-pressed="true">Siguiente: SÍ</button>
+        <button class="lc-tgl" id="lcLoop" type="button" aria-pressed="false">Repetir: NO</button>
+        <label class="lc-volwrap">VOL
+          <input type="range" id="lcVol" min="-24" max="6" step="0.5" value="0" aria-label="Volumen de la cartuchera">
+          <span id="lcVolVal">0 dB</span>
+        </label>
+        <span class="lc-miccut" id="liteMicCutWarn" hidden>MICRO CORTADO</span>
+      </div>
+      <input type="file" id="lcFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac" multiple hidden>
+    </section>
+
+    <div class="luci-bottom">
+      <button class="luci-round" id="liteMuteRx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el retorno">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3" stroke="#1d0a18" stroke-width="2.4" stroke-linecap="round"/><rect x="3" y="14" width="4.6" height="7" rx="2.2" fill="#1d0a18"/><rect x="16.4" y="14" width="4.6" height="7" rx="2.2" fill="#1d0a18"/></svg>
+      </button>
+      <button class="luci-burger" id="liteMenuBtn" type="button" aria-label="Abrir menú: código de sala, punto y ajustes" aria-haspopup="true" aria-expanded="false">
+        <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M3 5h32M3 15h32M3 25h32" stroke="#f3e8fa" stroke-width="3.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="luci-round" id="liteMuteTx" type="button" aria-pressed="false" aria-label="Silenciar o reactivar el micrófono">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#1d0a18"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="#1d0a18" stroke-width="2.2" stroke-linecap="round"/><path d="M12 17.5V21M8.5 21h7" stroke="#1d0a18" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="luci-menu-back" id="liteMenuBack" hidden></div>
+    <div class="luci-menu" id="liteMenu" role="dialog" aria-label="Ajustes de la versión Lite" hidden>
+      <h3>SALA Y AJUSTES</h3>
+      <label class="f">Tu punto</label>
+      <div class="lite-role" role="group" aria-label="Elige tu punto">
+        <button id="liteRoleA" type="button" aria-pressed="true">PUNTO A · CENTRAL</button>
+        <button id="liteRoleB" type="button" aria-pressed="false">PUNTO B · REMOTO</button>
+      </div>
+      <div style="margin-top:12px">
+        <label class="f" for="liteRoom">Código de sala (igual en los dos equipos)</label>
+        <input class="mono" type="text" id="liteRoom" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="liteRoomCopy" type="button">Copiar código</button>
+        <button class="btn" id="liteRoomNew" type="button">Nuevo código</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="liteMicTest" type="button" aria-pressed="false">Probar micrófono</button>
+        <button class="btn" id="liteEcho" type="button" aria-pressed="false">Eco y ruido: NO</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="liteCutMic" type="button" aria-pressed="false">Cortar micro al lanzar cartuchera: NO</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn stop" id="liteDisconnect" type="button" hidden>■ DESCONECTAR</button>
+        <button class="btn" id="liteMenuClose" type="button">Cerrar</button>
+      </div>
     </div>
   </section>
-  <div id="liteCartSlot" class="lite-only"></div>
 
-  <!-- ======= 1 · CONEXIÓN ======= -->
+    <!-- ======= 1 · CONEXIÓN ======= -->
   <section class="panel normal-only" aria-labelledby="h-conexion">
     <h2 id="h-conexion"><span class="n">01</span>Conexión entre estudios</h2>
     <p class="sub">Un equipo se pone como <b>Punto A</b> y el otro como <b>Punto B</b>, con el <b>mismo código de sala</b> en los dos. La señalización es automática y gratuita; el audio viaja directo entre ambos equipos (P2P), sin servidor de audio en medio.</p>
@@ -570,9 +728,9 @@ body.lite .cart-fader-lbl{display:none}
     </section>
   </div>
 
-  <!-- ======= 2 · CARTUCHERAS (compartidas: en Lite se mueven aquí abajo) ======= -->
+  <!-- ======= 2 · CARTUCHERAS (vista normal; la Lite tiene la suya) ======= -->
   <div id="cartsNormalSlot"></div>
-  <section class="panel" id="panelCarts" aria-labelledby="h-carts">
+  <section class="panel normal-only" id="panelCarts" aria-labelledby="h-carts">
     <h2 id="h-carts"><span class="n">02</span>Cartucheras · pinchar cortes en directo</h2>
     <p class="sub cart-note">Carga cortes, sintonías o indicativos y lánzalos mientras transmites: salen por tu <b>TX</b> —el otro estudio los oye, se suman al medidor TX, pasan por el limitador y quedan en la grabación TX/mezcla—, aunque tengas el micro silenciado. Toca otra vez la cartuchera para pararla con un fundido corto. Teclas <b>1</b>, <b>2</b> y <b>3</b> para lanzar/parar. En el perfil ALTA CALIDAD salen en estéreo; en los demás, en mono. Los audios quedan cargados en esta sesión.</p>
     <div class="btn-row" style="margin-top:0">
@@ -1202,72 +1360,132 @@ function syncCtlLabels(){
 });
 syncCtlLabels();
 
-/* ================= VISTA LITE =================
-   La versión reducida del emisor vive dentro de esta misma app: comparte
-   motor, conexión, sala, niveles y cartucheras con la vista normal.
-   Cambiar de vista solo muestra/oculta paneles y mueve el panel de
-   cartucheras de sitio; el enlace y los audios cargados no se tocan. */
+/* ================= VISTA LITE · estilo LUCI =================
+   La versión reducida vive dentro de esta misma app y comparte motor,
+   conexión, sala y niveles con la vista normal. Cambiar de vista solo
+   muestra/oculta; el enlace y los cortes cargados no se tocan.
+   En Lite hay UNA cartuchera con varios cortes (lista/cola). */
+var LC = { items:[], sel:-1, playing:false, source:null, gain:null,
+           startedAt:0, volDb:0, loop:false, auto:true, cutsMic:false };
+function lcCur(){ return LC.sel >= 0 ? LC.items[LC.sel] : null; }
+
 function setView(lite){
   document.body.classList.toggle("lite", lite);
   $("viewNormal").setAttribute("aria-pressed", lite ? "false":"true");
   $("viewLite").setAttribute("aria-pressed", lite ? "true":"false");
-  var panel = $("panelCarts");
-  if (lite) $("liteCartSlot").appendChild(panel);
-  else $("cartsNormalSlot").parentNode.insertBefore(panel, $("cartsNormalSlot").nextSibling);
   window.scrollTo(0, 0);
   syncLiteUi();
-  log(lite ? "Vista LITE: faders de micro y retorno, conectar y cartucheras. El enlace sigue igual."
+  log(lite ? "Vista LITE: una pantalla, faders de retorno y micro, y una cartuchera con varios cortes. El enlace sigue igual."
            : "Vista NORMAL completa. El enlace sigue igual.");
 }
 $("viewNormal").addEventListener("click", function(){ setView(false); });
 $("viewLite").addEventListener("click", function(){ setView(true); });
 
 function fmtGain(db){ return parseFloat(db).toFixed(1).replace("-", "−") + " dB"; }
+
+/* fader vertical grande estilo LUCI (arrastrar o flechas) */
+function makeLuciFader(el, min, max, onInput){
+  var knob = el.querySelector(".lf-knob"), value = 0, dragging = false;
+  function paint(){
+    var frac = clamp((value - min) / (max - min), 0, 1);
+    knob.style.top = "calc(30px + (100% - 60px) * " + (1 - frac).toFixed(4) + ")";
+    el.setAttribute("aria-valuenow", value.toFixed(1));
+    el.setAttribute("aria-valuetext", fmtGain(value));
+  }
+  function fromEvent(e){
+    var r = el.getBoundingClientRect();
+    var frac = 1 - clamp((e.clientY - r.top - 30) / Math.max(1, r.height - 60), 0, 1);
+    value = Math.round((min + frac * (max - min)) * 2) / 2;
+    paint(); onInput(value);
+  }
+  el.addEventListener("pointerdown", function(e){
+    dragging = true; el.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault();
+  });
+  el.addEventListener("pointermove", function(e){ if (dragging) fromEvent(e); });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    el.addEventListener(ev, function(){ dragging = false; });
+  });
+  el.addEventListener("keydown", function(e){
+    var step = e.shiftKey ? 3 : 0.5, v = null;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") v = value + step;
+    else if (e.key === "ArrowDown" || e.key === "ArrowLeft") v = value - step;
+    else if (e.key === "Home") v = max;
+    else if (e.key === "End") v = min;
+    if (v === null) return;
+    e.preventDefault();
+    value = clamp(Math.round(v * 2) / 2, min, max);
+    paint(); onInput(value);
+  });
+  return { set:function(v){ value = clamp(parseFloat(v) || 0, min, max); paint(); } };
+}
+var liteFaderIn = makeLuciFader($("liteGainIn"), -24, 30, function(v){
+  $("gainIn").value = v; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
+});
+var liteFaderOut = makeLuciFader($("liteGainOut"), -36, 12, function(v){
+  $("gainOut").value = v; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
+});
+
 function syncLiteUi(){
-  if (!$("liteConnect")) return;
+  if (!$("liteMainBtn")) return;
   $("liteRoleA").setAttribute("aria-pressed", S.role==="a" ? "true":"false");
   $("liteRoleB").setAttribute("aria-pressed", S.role==="b" ? "true":"false");
   $("liteRoleA").disabled = $("liteRoleB").disabled = $("roleA").disabled;
   if (document.activeElement !== $("liteRoom")) $("liteRoom").value = $("room").value;
   $("liteRoom").disabled = $("room").disabled;
-  var btn = $("liteConnect");
-  btn.textContent = S.want ? "■ DESCONECTAR" : "● CONECTAR";
-  btn.className = "btn lite-connect " + (S.want ? "stop" : "go");
+  var studio = $("studioName").value.trim();
+  $("liteTitle").textContent = studio || ("Sala " + ($("room").value.trim() || "—"));
+  $("liteSub").textContent = (S.role==="a" ? "Punto A · Central" : "Punto B · Remoto") +
+    (S.connected ? " · Enlace activo" : S.want ? " · Conectando…" : " · Sin enlace");
+  var dur = (S.connected && S.linkStart) ? Math.floor((Date.now() - S.linkStart) / 1000) : 0;
+  $("liteTimer").textContent = String(Math.floor(dur/60)).padStart(2,"0") + ":" + String(dur%60).padStart(2,"0");
+  var btn = $("liteMainBtn"), lbl = $("liteMainLbl");
+  btn.className = "luci-mainbtn" + (!S.want ? " is-off"
+    : !S.connected ? " is-wait" : S.muteTx ? " is-muted" : "");
+  lbl.textContent = !S.want ? "CONECTAR"
+    : !S.connected ? "CONECTANDO… · TOCA PARA CANCELAR"
+    : S.muteTx ? "MICRO SILENCIADO · TOCA PARA HABLAR" : "EN EL AIRE · TOCA PARA SILENCIAR";
+  btn.setAttribute("aria-label", lbl.textContent);
   btn.disabled = S.want ? $("btnDisconnect").disabled : $("btnConnect").disabled;
-  $("liteStatusMsg").textContent = $("connMsg").textContent;
-  $("liteLed").className = $("ledConn").className;
-  if (document.activeElement !== $("liteGainIn")) $("liteGainIn").value = $("gainIn").value;
-  if (document.activeElement !== $("liteGainOut")) $("liteGainOut").value = $("gainOut").value;
+  $("liteStatusMsg").textContent = (S.want || S.connected) ? $("connMsg").textContent
+    : "Pulsa CONECTAR en los dos equipos · menú ≡: sala y punto";
+  liteFaderIn.set($("gainIn").value);
+  liteFaderOut.set($("gainOut").value);
   $("liteGainInVal").textContent = fmtGain($("gainIn").value);
   $("liteGainOutVal").textContent = fmtGain($("gainOut").value);
   $("liteMuteTx").setAttribute("aria-pressed", S.muteTx ? "true":"false");
-  $("liteMuteTx").textContent = S.muteTx ? "MICRO SILENCIADO · reactivar" : "Silenciar micro";
+  $("liteMuteTx").classList.toggle("muted", S.muteTx);
   $("liteMuteRx").setAttribute("aria-pressed", S.muteRx ? "true":"false");
-  $("liteMuteRx").textContent = S.muteRx ? "RETORNO SILENCIADO · reactivar" : "Silenciar retorno";
+  $("liteMuteRx").classList.toggle("muted", S.muteRx);
   $("liteMicTest").setAttribute("aria-pressed", $("btnMicTest").getAttribute("aria-pressed"));
   $("liteMicTest").textContent = $("btnMicTest").textContent;
   $("liteEcho").setAttribute("aria-pressed", S.echo ? "true":"false");
   $("liteEcho").textContent = "Eco y ruido: " + (S.echo ? "SÍ" : "NO");
+  var cut = (typeof cutMicOnFire !== "undefined") && cutMicOnFire;
+  $("liteCutMic").setAttribute("aria-pressed", cut ? "true":"false");
+  $("liteCutMic").textContent = "Cortar micro al lanzar cartuchera: " + (cut ? "SÍ" : "NO");
+  $("liteDisconnect").hidden = !S.want;
 }
 $("liteRoleA").addEventListener("click", function(){ setRole("a"); syncLiteUi(); });
 $("liteRoleB").addEventListener("click", function(){ setRole("b"); syncLiteUi(); });
-$("liteRoom").addEventListener("input", function(){ $("room").value = this.value; });
+$("liteRoom").addEventListener("input", function(){ $("room").value = this.value; syncLiteUi(); });
 $("liteRoomCopy").addEventListener("click", function(){
   $("room").value = $("liteRoom").value;
   $("btnRoomCopy").click();
   this.textContent = "¡Copiado!";
-  var b = this; setTimeout(function(){ b.textContent = "Copiar"; }, 1800);
+  var b = this; setTimeout(function(){ b.textContent = "Copiar código"; }, 1800);
 });
-$("liteConnect").addEventListener("click", function(){
+$("liteRoomNew").addEventListener("click", function(){
+  $("btnRoomNew").click(); syncLiteUi();
+});
+$("liteMainBtn").addEventListener("click", function(){
   $("room").value = $("liteRoom").value;
-  if (S.want) $("btnDisconnect").click(); else $("btnConnect").click();
+  if (!S.want) $("btnConnect").click();
+  else if (!S.connected) $("btnDisconnect").click();
+  else $("btnMuteTx").click();
   syncLiteUi();
 });
-$("liteGainIn").addEventListener("input", function(){
-  $("gainIn").value = this.value; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
-});
-$("liteGainOut").addEventListener("input", function(){
-  $("gainOut").value = this.value; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
+$("liteDisconnect").addEventListener("click", function(){
+  $("btnDisconnect").click(); closeLiteMenu(); syncLiteUi();
 });
 $("gainIn").addEventListener("input", syncLiteUi);
 $("gainOut").addEventListener("input", syncLiteUi);
@@ -1275,7 +1493,234 @@ $("liteMuteTx").addEventListener("click", function(){ $("btnMuteTx").click(); sy
 $("liteMuteRx").addEventListener("click", function(){ $("btnMuteRx").click(); syncLiteUi(); });
 $("liteMicTest").addEventListener("click", function(){ $("btnMicTest").click(); setTimeout(syncLiteUi, 60); });
 $("liteEcho").addEventListener("click", function(){ $("btnEcho").click(); syncLiteUi(); });
+$("liteCutMic").addEventListener("click", function(){ $("btnCutMic").click(); syncLiteUi(); });
+
+function openLiteMenu(){
+  $("liteMenu").hidden = false; $("liteMenuBack").hidden = false;
+  $("liteMenuBtn").setAttribute("aria-expanded", "true");
+  syncLiteUi();
+}
+function closeLiteMenu(){
+  $("liteMenu").hidden = true; $("liteMenuBack").hidden = true;
+  $("liteMenuBtn").setAttribute("aria-expanded", "false");
+}
+$("liteMenuBtn").addEventListener("click", function(){
+  if ($("liteMenu").hidden) openLiteMenu(); else closeLiteMenu();
+});
+$("liteMenuBack").addEventListener("click", closeLiteMenu);
+$("liteMenuClose").addEventListener("click", closeLiteMenu);
+
+/* ----- cartuchera única de Lite: varios cortes en lista/cola ----- */
+function lcUi(){
+  var cur = lcCur();
+  $("lcCountLbl").textContent = LC.items.length + (LC.items.length === 1 ? " corte" : " cortes");
+  $("lcName").textContent = cur ? cur.name : "Sin cortes";
+  $("lcSub").textContent = !cur ? "Toca + AÑADIR"
+    : LC.playing ? (LC.loop ? "Repitiendo · sale por TX" : "Sonando · sale por TX")
+    : "Corte " + (LC.sel + 1) + " de " + LC.items.length + " · listo";
+  if (!LC.playing){
+    $("lcCount").textContent = cur ? fmtCartCount(cur.buffer.duration) : "--:--";
+    $("lcCount").classList.remove("urgent");
+    $("lcProgress").style.width = "0";
+  }
+  $("lcPlayIcon").innerHTML = LC.playing
+    ? '<rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/>'
+    : '<path d="M7 4.5v15l13-7.5z" fill="#fff"/>';
+  $("lcPlay").setAttribute("aria-label", LC.playing ? "Parar el corte" : "Lanzar el corte elegido");
+  $("lcPrev").disabled = $("lcNext").disabled = LC.items.length < 2;
+  $("lcAuto").setAttribute("aria-pressed", LC.auto ? "true" : "false");
+  $("lcAuto").textContent = "Siguiente: " + (LC.auto ? "SÍ" : "NO");
+  $("lcLoop").setAttribute("aria-pressed", LC.loop ? "true" : "false");
+  $("lcLoop").textContent = "Repetir: " + (LC.loop ? "SÍ" : "NO");
+  $("lcVolVal").textContent = LC.volDb.toFixed(1).replace("-", "−").replace(".0", "") + " dB";
+}
+function renderLcChips(){
+  var box = $("lcChips"); box.innerHTML = "";
+  if (!LC.items.length){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lc-empty";
+    b.textContent = "+ Añadir cortes (puedes elegir varios a la vez)";
+    b.addEventListener("click", function(){ $("lcFile").click(); });
+    box.appendChild(b);
+    return;
+  }
+  LC.items.forEach(function(item, i){
+    var chip = document.createElement("div");
+    chip.className = "lc-chip" + (i === LC.sel ? " sel" : "") +
+      (LC.playing && i === LC.sel ? " playing" : "");
+    var name = document.createElement("button");
+    name.type = "button"; name.className = "lc-chip-name";
+    name.textContent = (i + 1) + " · " + item.name;
+    name.title = item.name + " (" + fmtCartDur(item.buffer.duration) + ")";
+    name.setAttribute("aria-label", "Elegir corte " + (i + 1) + ": " + item.name);
+    name.addEventListener("click", function(){
+      if (LC.playing && i !== LC.sel) playLc(i);
+      else { LC.sel = i; renderLcChips(); lcUi(); }
+    });
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "lc-chip-x"; x.textContent = "×";
+    x.setAttribute("aria-label", "Quitar corte " + (i + 1) + ": " + item.name);
+    x.addEventListener("click", function(){ removeLc(i); });
+    chip.appendChild(name); chip.appendChild(x);
+    box.appendChild(chip);
+  });
+  var sel = box.querySelector(".lc-chip.sel");
+  if (sel && sel.scrollIntoView) sel.scrollIntoView({ block:"nearest", inline:"nearest" });
+}
+async function addLcFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if (!files.length) return;
+  ensureAudio();
+  var firstNew = LC.items.length, added = 0;
+  for (var k = 0; k < files.length; k++){
+    try{
+      var data = await files[k].arrayBuffer();
+      var buffer = await S.ctx.decodeAudioData(data);
+      LC.items.push({ name:files[k].name, buffer:buffer });
+      added++;
+    }catch(e){
+      log("Cartuchera Lite: formato no legible (" + files[k].name + "). Prueba MP3, WAV o M4A.", "bad");
+    }
+  }
+  if (added){
+    if (LC.sel < 0) LC.sel = firstNew;
+    renderLcChips(); lcUi();
+    log("Cartuchera Lite: " + added + (added === 1 ? " corte añadido" : " cortes añadidos") +
+        " (" + LC.items.length + " en la lista).", "ok");
+  }
+}
+function playLc(i){
+  if (i >= 0 && i < LC.items.length) LC.sel = i;
+  var cur = lcCur();
+  if (!cur) { $("lcFile").click(); return; }
+  ensureAudio();
+  if (LC.playing) stopLc(true);
+  var src = S.ctx.createBufferSource();
+  src.buffer = cur.buffer; src.loop = LC.loop;
+  var g = S.ctx.createGain(); g.gain.value = dbToGain(LC.volDb);
+  src.connect(g); g.connect(S.nodes.cartBus);
+  LC.source = src; LC.gain = g; LC.playing = true;
+  LC.startedAt = S.ctx.currentTime; LC.cutsMic = cutMicOnFire;
+  src.onended = function(){
+    if (LC.source !== src) return;
+    LC.source = null; LC.gain = null; LC.playing = false;
+    if (LC.auto && !LC.loop && LC.sel < LC.items.length - 1){
+      playLc(LC.sel + 1);
+    } else {
+      renderLcChips(); lcUi(); cartTickUpdate();
+      log("Cartuchera Lite terminada: " + cur.name);
+    }
+  };
+  src.start();
+  renderLcChips(); lcUi();
+  if (!cartTick) cartTick = setInterval(cartTickUpdate, 100);
+  cartTickUpdate();
+  log("▶ Cartuchera Lite " + (LC.sel + 1) + "/" + LC.items.length + ": " + cur.name +
+      (S.connected ? " — saliendo por TX al otro estudio."
+                   : " — sonando en local; saldrá por TX cuando haya enlace."), "ok");
+}
+function stopLc(immediate){
+  if (!LC.playing) return;
+  var src = LC.source, g = LC.gain, fade = immediate ? 0.02 : 0.15;
+  LC.source = null; LC.gain = null; LC.playing = false;
+  if (src && g && S.ctx){
+    var t = S.ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(0, t + fade);
+    try{ src.stop(t + fade + 0.02); }catch(e){}
+  }
+  renderLcChips(); lcUi(); cartTickUpdate();
+  if (!immediate) log("■ Cartuchera Lite parada.");
+}
+function removeLc(i){
+  if (i < 0 || i >= LC.items.length) return;
+  var wasPlaying = LC.playing && i === LC.sel;
+  var name = LC.items[i].name;
+  if (wasPlaying) stopLc(true);
+  LC.items.splice(i, 1);
+  if (LC.sel > i) LC.sel--;
+  if (LC.sel >= LC.items.length) LC.sel = LC.items.length - 1;
+  renderLcChips(); lcUi();
+  log("Cartuchera Lite: quitado «" + name + "».");
+}
+function stepLc(dir){
+  if (LC.items.length < 2) return;
+  var next = (LC.sel + dir + LC.items.length) % LC.items.length;
+  if (LC.playing) playLc(next);
+  else { LC.sel = next; renderLcChips(); lcUi(); }
+}
+function lcTick(){
+  var cur = lcCur();
+  if (!LC.playing || !cur || !S.ctx) return false;
+  var dur = cur.buffer.duration, elapsed = S.ctx.currentTime - LC.startedAt;
+  var pos = LC.loop ? (elapsed % dur) : Math.min(elapsed, dur);
+  var remaining = dur - pos;
+  $("lcCount").textContent = fmtCartCount(remaining);
+  $("lcCount").classList.toggle("urgent", !LC.loop && remaining <= 5);
+  $("lcProgress").style.width = clamp(pos / dur * 100, 0, 100) + "%";
+  return true;
+}
+$("lcAdd").addEventListener("click", function(){ $("lcFile").click(); });
+$("lcFile").addEventListener("change", function(){ addLcFiles(this.files); this.value = ""; });
+$("lcPlay").addEventListener("click", function(){
+  if (LC.playing) stopLc(false);
+  else if (lcCur()) playLc(LC.sel);
+  else $("lcFile").click();
+});
+$("lcPrev").addEventListener("click", function(){ stepLc(-1); });
+$("lcNext").addEventListener("click", function(){ stepLc(1); });
+$("lcAuto").addEventListener("click", function(){ LC.auto = !LC.auto; lcUi(); });
+$("lcLoop").addEventListener("click", function(){
+  LC.loop = !LC.loop;
+  if (LC.source) LC.source.loop = LC.loop;
+  lcUi();
+});
+$("lcVol").addEventListener("input", function(){
+  LC.volDb = clamp(parseFloat(this.value), -24, 6);
+  if (LC.gain && S.ctx)
+    LC.gain.gain.setTargetAtTime(dbToGain(LC.volDb), S.ctx.currentTime, 0.02);
+  lcUi();
+});
+["dragenter","dragover"].forEach(function(ev){
+  $("liteCart").addEventListener(ev, function(e){ e.preventDefault(); $("liteCart").classList.add("dragover"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  $("liteCart").addEventListener(ev, function(e){ e.preventDefault(); $("liteCart").classList.remove("dragover"); });
+});
+$("liteCart").addEventListener("drop", function(e){
+  if (e.dataTransfer && e.dataTransfer.files.length) addLcFiles(e.dataTransfer.files);
+});
+renderLcChips(); lcUi();
 syncLiteUi();
+
+/* vúmetro horizontal rosa de Lite, escala −70 a 0 como en LUCI */
+function drawLiteMeter(analyser, segs, st, dbEl){
+  var rmsDb = -90, peakDb = -90;
+  if (analyser){
+    analyser.getFloatTimeDomainData(meterBuf);
+    var sum = 0, peak = 0;
+    for (var i = 0; i < meterBuf.length; i++){
+      var v = meterBuf[i]; sum += v * v;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    var rms = Math.sqrt(sum / meterBuf.length);
+    rmsDb = rms > 0 ? 20 * Math.log10(rms) : -90;
+    peakDb = peak > 0 ? 20 * Math.log10(peak) : -90;
+  }
+  st.smooth = Math.max(rmsDb, st.smooth - 0.9);
+  var now = performance.now();
+  if (peakDb >= st.peak || now > st.peakHold){ st.peak = peakDb; st.peakHold = now + 1200; }
+  var n = segs.length;
+  var lit = Math.round(clamp((st.smooth + 70) / 70, 0, 1) * n);
+  var peakIdx = Math.round(clamp((st.peak + 70) / 70, 0, 1) * (n - 1));
+  for (var j = 0; j < n; j++){
+    segs[j].classList.toggle("on", j < lit);
+    segs[j].classList.toggle("peak", j === peakIdx && st.peak > -69);
+  }
+  dbEl.textContent = (st.smooth <= -69.5 ? "−∞" : Math.max(st.smooth, -70).toFixed(0).replace("-", "−")) + " dB";
+  return rmsDb;
+}
 
 /* ================= CARTUCHERAS =================
    Como en ReVoxStudio: cargar un audio, lanzarlo en directo, pararlo con un
@@ -1353,10 +1798,16 @@ function refreshMicGate(){
     var remaining = c.buffer.duration - elapsed;
     if (elapsed >= 0.5 && (c.loop || remaining > 0.5)) shouldCut = true;
   });
+  if (LC.playing && LC.cutsMic && lcCur()){
+    var lcElapsed = now - LC.startedAt;
+    var lcRemaining = lcCur().buffer.duration - lcElapsed;
+    if (lcElapsed >= 0.5 && (LC.loop || lcRemaining > 0.5)) shouldCut = true;
+  }
   if (shouldCut === S.micCutApplied) return;
   S.micCutApplied = shouldCut;
   S.nodes.micGate.gain.setTargetAtTime(shouldCut ? 0 : 1, now, 0.03);
   $("micCutWarn").hidden = !shouldCut;
+  $("liteMicCutWarn").hidden = !shouldCut;
   log(shouldCut ? "Micro cortado mientras suena la cartuchera." : "Micro reactivado.",
       shouldCut ? "warn" : "ok");
 }
@@ -1372,6 +1823,7 @@ function cartTickUpdate(){
     c.el.count.classList.toggle("urgent", !c.loop && remaining <= 5);
     c.el.progress.style.width = clamp(pos/dur*100, 0, 100) + "%";
   });
+  if (lcTick()) anyPlaying = true;
   refreshMicGate();
   if (!anyPlaying && cartTick){ clearInterval(cartTick); cartTick = null; }
 }
@@ -1492,8 +1944,9 @@ $("btnCutMic").addEventListener("click", function(){
     : "Corte de micro desactivado: tu voz se mezcla con las cartucheras.");
 });
 $("btnStopCarts").addEventListener("click", function(){
-  var any = CARTS.some(function(c){ return c.playing; });
+  var any = CARTS.some(function(c){ return c.playing; }) || LC.playing;
   CARTS.forEach(function(c){ stopCart(c); });
+  stopLc(false);
   if (any) log("Todas las cartucheras paradas.");
 });
 document.addEventListener("keydown", function(e){
@@ -1519,7 +1972,7 @@ function buildSegs(el){
   return segs;
 }
 var txSegs=buildSegs($("txSegs")), rxSegs=buildSegs($("rxSegs"));
-var liteTxSegs=buildSegs($("liteTxSegs")), liteRxSegs=buildSegs($("liteRxSegs"));
+var liteOutSegs=buildSegs($("liteOutSegs")), liteInSegs=buildSegs($("liteInSegs"));
 var localRxSegs=buildSegs($("localRxSegs")), remoteTxSegs=buildSegs($("remoteTxSegs"));
 var meterState={ tx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90}, rx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
                  localRx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
@@ -1563,8 +2016,9 @@ function meterLoop(){
   var txRms = drawMeter(S.nodes?S.nodes.txAnalyser:null, txSegs, meterState.tx, $("txDb"), $("txClip"), $("txAct"));
   drawMeter(S.nodes?S.nodes.rxAnalyser:null, rxSegs, meterState.rx, $("rxDb"), $("rxClip"), $("rxAct"));
   drawMeter(S.nodes?S.nodes.rxAnalyser:null, localRxSegs, meterState.localRx, $("localRxDb"), $("rxClip"), $("rxAct"));
-  drawMeter(S.nodes?S.nodes.txAnalyser:null, liteTxSegs, meterState.liteTx, $("liteTxDb"), null, null);
-  drawMeter(S.nodes?S.nodes.rxAnalyser:null, liteRxSegs, meterState.liteRx, $("liteRxDb"), null, null);
+  drawLiteMeter(S.nodes?S.nodes.txAnalyser:null, liteOutSegs, meterState.liteTx, $("liteOutDb"));
+  var liteRxRms = drawLiteMeter(S.nodes?S.nodes.rxAnalyser:null, liteInSegs, meterState.liteRx, $("liteInDb"));
+  $("liteInDot").classList.toggle("on", liteRxRms > -45);
   var remoteDb = (performance.now()-S.remoteLevelAt > 2500) ? -90 : S.remoteLevel;
   S.remoteSmooth = Math.max(remoteDb, S.remoteSmooth - 0.9);
   drawLevelOnly(remoteTxSegs, S.remoteSmooth, $("remoteTxDb"));
