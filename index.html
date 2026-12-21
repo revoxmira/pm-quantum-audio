@@ -238,6 +238,104 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
 [hidden]{display:none!important}
 .foot{margin-top:22px;color:var(--dim);font-size:13.5px;text-align:center;line-height:1.7}
 .foot b{color:var(--mut)}
+
+/* ---------- selector NORMAL / LITE ---------- */
+.view-pick{display:flex;align-items:center;gap:0;background:#0a0c0e;border:1.5px solid var(--line2);
+  border-radius:12px;padding:4px}
+.view-pick .vp-lbl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.14em;
+  color:var(--dim);padding:0 8px 0 6px}
+.view-pick button{border:0;background:transparent;border-radius:8px;padding:9px 18px;min-height:42px;
+  font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;letter-spacing:.09em;color:var(--mut)}
+.view-pick button[aria-pressed=true]{background:linear-gradient(180deg,#35f276,#17b84e);color:#04150a}
+.view-pick button#viewLite[aria-pressed=true]{background:linear-gradient(180deg,#ffb03a,#ff8a1e);color:#2a1500}
+
+/* ---------- vista Lite (emisor reducido) ---------- */
+body:not(.lite) .lite-only{display:none!important}
+body.lite .normal-only{display:none!important}
+body.lite .wrap{max-width:780px}
+body.lite .brand p{display:none}
+body.lite .brand h1{font-size:27px}
+body.lite .logo{width:42px;height:42px}
+body.lite .clock{display:none}
+.lite-panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-top:4px solid var(--org);border-radius:var(--radius);padding:14px;margin-top:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.lite-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:end}
+.lite-top>div{min-width:0}
+.lite-room input{min-width:0}
+.lite-role{display:flex;background:#0a0c0e;border:1.5px solid var(--line2);border-radius:11px;padding:3px}
+.lite-role button{border:0;background:transparent;border-radius:8px;padding:8px 14px;min-height:44px;flex:1 1 0;min-width:0;white-space:nowrap;
+  font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;letter-spacing:.05em;color:var(--mut)}
+.lite-role button[aria-pressed=true]{background:var(--grn-d);color:#b9ffd2;box-shadow:inset 0 0 0 1.5px var(--grn)}
+.lite-role button:disabled{opacity:.45;cursor:not-allowed}
+.lite-connect{width:100%;margin-top:12px;font-size:29px!important;padding:14px 20px!important}
+.lite-status{margin-top:10px}
+.lite-faders{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.lite-fader{background:#07090b;border:1px solid var(--line);border-radius:12px;padding:13px 12px 12px;text-align:center}
+.lite-fader h2{font-family:"Barlow Condensed",sans-serif;font-size:25px;letter-spacing:.12em;margin:0;line-height:1}
+.lite-fader.mic h2{color:var(--grn)} .lite-fader.ret h2{color:var(--blu)}
+.lite-fader .lf-val{font-family:"IBM Plex Mono",monospace;font-size:17px;margin:4px 0 10px}
+.lite-fader .lf-val small{color:var(--dim);font-size:11.5px}
+.lf-body{display:flex;justify-content:center;align-items:stretch;gap:12px}
+.vsegs{display:flex;flex-direction:column-reverse;gap:2px;height:228px;width:26px}
+.vsegs .seg{flex:1;width:100%;min-width:0;min-height:3px}
+.lf-slider{display:flex;align-items:stretch;gap:6px}
+.lf-slider input[type=range]{writing-mode:vertical-lr;direction:rtl;width:44px;height:228px;margin:0;cursor:pointer}
+.lf-scale{display:flex;flex-direction:column;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;color:var(--dim);padding:2px 0;text-align:left}
+.lite-fader .btn{width:100%;margin-top:12px}
+.lite-small-row{display:flex;gap:10px;margin-top:12px}
+.lite-small-row .btn{flex:1 1 0}
+/* cartucheras dentro de Lite: compactas, las tres en fila */
+body.lite #panelCarts{padding:13px}
+body.lite #panelCarts>h2{font-size:19px}
+body.lite #panelCarts .cart-note{display:none}
+body.lite .carts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+body.lite .cart{flex-direction:column;gap:8px;padding:9px;min-width:0}
+body.lite .cart-head{font-size:14.5px;margin-bottom:7px;flex-wrap:wrap}
+body.lite .cart-head .tag{font-size:9.5px;padding:2px 6px}
+body.lite .cart-pad{min-height:122px;padding:9px;gap:5px}
+body.lite .cart-wave{height:28px}
+body.lite .cart-name{font-size:13.5px}
+body.lite .cart-action{font-size:19px}
+body.lite .cart-count{font-size:20px}
+body.lite .cart-dur{font-size:11px}
+body.lite .cart-controls{gap:6px;margin-top:8px}
+body.lite .cart-controls .btn{flex:1 1 0;min-width:0;padding:6px 2px;font-size:11.5px;min-height:36px;overflow-wrap:anywhere}
+body.lite .cart-fader{flex-direction:row;width:auto;gap:8px}
+body.lite .cart-fader input[type=range].cart-vol{writing-mode:horizontal-tb;direction:ltr;
+  flex:1 1 auto;width:auto;height:32px;min-width:0}
+body.lite .cart-fader-lbl{display:none}
+
+@media(max-width:640px){
+  /* en el móvil las cartucheras Lite van apiladas y anchas, fáciles de pinchar */
+  body.lite .carts{grid-template-columns:1fr;gap:10px}
+  body.lite .cart{flex-direction:row;gap:10px;padding:11px}
+  body.lite .cart-head{font-size:17px}
+  body.lite .cart-pad{min-height:104px;padding:11px}
+  body.lite .cart-wave{height:34px}
+  body.lite .cart-name{font-size:15.5px}
+  body.lite .cart-action{font-size:23px}
+  body.lite .cart-count{font-size:24px}
+  body.lite .cart-controls .btn{font-size:13.5px;padding:7px 6px}
+  body.lite .cart-fader{flex-direction:column;width:52px;gap:6px}
+  body.lite .cart-fader input[type=range].cart-vol{writing-mode:vertical-lr;direction:rtl;
+    flex:none;width:38px;height:128px}
+  body.lite .cart-fader-lbl{display:block}
+  body.lite #panelCarts>h2{font-size:17.5px}
+  body.lite #panelCarts .btn-row{display:grid;grid-template-columns:1.7fr 1fr}
+  body.lite #panelCarts .btn-row .btn{font-size:14px;padding:9px 8px}
+}
+@media(max-width:560px){
+  .view-pick button{padding:8px 13px;font-size:19px}
+  .view-pick .vp-lbl{display:none}
+  .lite-top{grid-template-columns:minmax(0,1fr) auto}
+  .lite-role button{padding:8px 4px;font-size:18px}
+  .lite-top .lite-room{grid-column:1/-1;order:3}
+  .vsegs{height:186px}
+  .lf-slider input[type=range]{height:186px}
+  .lite-fader h2{font-size:22px}
+}
 @media(max-width:560px){
   .brand h1{font-size:28px}.logo{width:44px;height:44px}
   .clock{font-size:17px}.panel,.unit{padding:14px}
@@ -260,13 +358,77 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
       </div>
     </div>
     <div class="head-status">
+      <div class="view-pick" role="group" aria-label="Versión de la aplicación">
+        <span class="vp-lbl">VERSIÓN</span>
+        <button id="viewNormal" type="button" aria-pressed="true">NORMAL</button>
+        <button id="viewLite" type="button" aria-pressed="false">LITE</button>
+      </div>
       <div class="led-wrap"><span class="led" id="ledMain"></span><span id="ledMainTxt">SIN ENLACE</span></div>
       <div class="clock"><span id="clock">--:--:--</span><small>HORA LOCAL</small></div>
     </div>
   </header>
 
+  <!-- ======= VISTA LITE · EMISOR REDUCIDO (mismo motor que la normal) ======= -->
+  <section class="lite-panel lite-only" aria-labelledby="h-lite">
+    <h2 id="h-lite" style="position:absolute;left:-9999px">PM Quantum Lite · emisor reducido</h2>
+    <div class="lite-top">
+      <div>
+        <label class="f">Tu punto</label>
+        <div class="lite-role" role="group" aria-label="Elige tu punto">
+          <button id="liteRoleA" type="button" aria-pressed="true">PUNTO A</button>
+          <button id="liteRoleB" type="button" aria-pressed="false">PUNTO B</button>
+        </div>
+      </div>
+      <div class="lite-room">
+        <label class="f" for="liteRoom">Código de sala (igual en los dos)</label>
+        <input class="mono" type="text" id="liteRoom" aria-label="Código de sala" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40">
+      </div>
+      <button class="btn blue" id="liteRoomCopy" type="button">Copiar</button>
+    </div>
+
+    <button class="btn go lite-connect" id="liteConnect" type="button">● CONECTAR</button>
+
+    <div class="status-line lite-status" role="status" aria-live="polite">
+      <span class="led" id="liteLed"></span>
+      <span class="msg" id="liteStatusMsg">Listo. Elige tu punto, comparte el código y pulsa CONECTAR en los dos equipos.</span>
+    </div>
+
+    <div class="lite-faders">
+      <div class="lite-fader mic">
+        <h2>MICRO</h2>
+        <div class="lf-val"><span id="liteGainInVal">0 dB</span> · <span id="liteTxDb">−∞ <small>dBFS</small></span></div>
+        <div class="lf-body">
+          <div class="vsegs" id="liteTxSegs" aria-hidden="true"></div>
+          <div class="lf-slider">
+            <input type="range" id="liteGainIn" min="-24" max="30" step="0.5" value="0" orient="vertical" aria-label="Nivel de micrófono">
+            <div class="lf-scale"><span>+30</span><span>0</span><span>−24</span></div>
+          </div>
+        </div>
+        <button class="btn toggle-red" id="liteMuteTx" aria-pressed="false" type="button">Silenciar micro</button>
+      </div>
+      <div class="lite-fader ret">
+        <h2>RETORNO</h2>
+        <div class="lf-val"><span id="liteGainOutVal">0 dB</span> · <span id="liteRxDb">−∞ <small>dBFS</small></span></div>
+        <div class="lf-body">
+          <div class="vsegs" id="liteRxSegs" aria-hidden="true"></div>
+          <div class="lf-slider">
+            <input type="range" class="blue" id="liteGainOut" min="-36" max="12" step="0.5" value="0" orient="vertical" aria-label="Nivel de retorno">
+            <div class="lf-scale"><span>+12</span><span>0</span><span>−36</span></div>
+          </div>
+        </div>
+        <button class="btn toggle-red" id="liteMuteRx" aria-pressed="false" type="button">Silenciar retorno</button>
+      </div>
+    </div>
+
+    <div class="lite-small-row">
+      <button class="btn toggle-grn" id="liteMicTest" aria-pressed="false" type="button">Probar micrófono</button>
+      <button class="btn toggle-org" id="liteEcho" aria-pressed="false" type="button">Eco y ruido: NO</button>
+    </div>
+  </section>
+  <div id="liteCartSlot" class="lite-only"></div>
+
   <!-- ======= 1 · CONEXIÓN ======= -->
-  <section class="panel" aria-labelledby="h-conexion">
+  <section class="panel normal-only" aria-labelledby="h-conexion">
     <h2 id="h-conexion"><span class="n">01</span>Conexión entre estudios</h2>
     <p class="sub">Un equipo se pone como <b>Punto A</b> y el otro como <b>Punto B</b>, con el <b>mismo código de sala</b> en los dos. La señalización es automática y gratuita; el audio viaja directo entre ambos equipos (P2P), sin servidor de audio en medio.</p>
 
@@ -302,7 +464,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </section>
 
   <!-- ======= UNIDADES A / B ======= -->
-  <div class="grid2">
+  <div class="grid2 normal-only">
     <section class="unit local" aria-labelledby="h-local">
       <div class="unit-head">
         <h2 id="h-local"><span class="pt" id="localPt">PUNTO A</span> · <span id="localName">ESTUDIO CENTRAL</span></h2>
@@ -408,15 +570,16 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
     </section>
   </div>
 
-  <!-- ======= 2 · CARTUCHERAS ======= -->
-  <section class="panel" aria-labelledby="h-carts">
+  <!-- ======= 2 · CARTUCHERAS (compartidas: en Lite se mueven aquí abajo) ======= -->
+  <div id="cartsNormalSlot"></div>
+  <section class="panel" id="panelCarts" aria-labelledby="h-carts">
     <h2 id="h-carts"><span class="n">02</span>Cartucheras · pinchar cortes en directo</h2>
-    <p class="sub">Carga cortes, sintonías o indicativos y lánzalos mientras transmites: salen por tu <b>TX</b> —el otro estudio los oye, se suman al medidor TX, pasan por el limitador y quedan en la grabación TX/mezcla—, aunque tengas el micro silenciado. Toca otra vez la cartuchera para pararla con un fundido corto. Teclas <b>1</b>, <b>2</b> y <b>3</b> para lanzar/parar. En el perfil ALTA CALIDAD salen en estéreo; en los demás, en mono. Los audios quedan cargados en esta sesión.</p>
+    <p class="sub cart-note">Carga cortes, sintonías o indicativos y lánzalos mientras transmites: salen por tu <b>TX</b> —el otro estudio los oye, se suman al medidor TX, pasan por el limitador y quedan en la grabación TX/mezcla—, aunque tengas el micro silenciado. Toca otra vez la cartuchera para pararla con un fundido corto. Teclas <b>1</b>, <b>2</b> y <b>3</b> para lanzar/parar. En el perfil ALTA CALIDAD salen en estéreo; en los demás, en mono. Los audios quedan cargados en esta sesión.</p>
     <div class="btn-row" style="margin-top:0">
       <button class="btn toggle-org" id="btnCutMic" aria-pressed="false" type="button">Cortar micro al lanzar cartuchera: NO</button>
       <button class="btn" id="btnStopCarts" type="button">■ Parar todas</button>
     </div>
-    <p style="color:var(--mut);font-size:13.5px;margin:10px 0 0">Con el corte de micro activado, al lanzar una cartuchera tu micro se corta medio segundo después —para que no se cuele el altavoz— y vuelve solo medio segundo antes de que acabe el corte; si paras antes, vuelve al instante. Útil para pinchar sin auriculares.</p>
+    <p class="cart-note" style="color:var(--mut);font-size:13.5px;margin:10px 0 0">Con el corte de micro activado, al lanzar una cartuchera tu micro se corta medio segundo después —para que no se cuele el altavoz— y vuelve solo medio segundo antes de que acabe el corte; si paras antes, vuelve al instante. Útil para pinchar sin auriculares.</p>
     <div class="note mic-cut-warn" id="micCutWarn" hidden><b>MICRO CORTADO</b> · Tu micro no sale mientras suena la cartuchera. Vuelve solo antes de que acabe el corte, o al instante si lo paras.</div>
 
     <div class="carts" id="carts">
@@ -492,11 +655,11 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
         </div>
       </article>
     </div>
-    <p style="color:var(--mut);font-size:13.5px;margin:12px 0 0">Puedes soltar un archivo de audio encima de una cartuchera para cargarlo. Cada una tiene su volumen (−24 a +6 dB), ajustable también mientras suena, y pueden sonar varias a la vez mezcladas con tu voz.</p>
+    <p class="cart-note" style="color:var(--mut);font-size:13.5px;margin:12px 0 0">Puedes soltar un archivo de audio encima de una cartuchera para cargarlo. Cada una tiene su volumen (−24 a +6 dB), ajustable también mientras suena, y pueden sonar varias a la vez mezcladas con tu voz.</p>
   </section>
 
   <!-- ======= 3 · DSP ======= -->
-  <section class="panel" aria-labelledby="h-dsp">
+  <section class="panel normal-only" aria-labelledby="h-dsp">
     <h2 id="h-dsp"><span class="n">03</span>Procesamiento de voz · DSP local</h2>
     <p class="sub">Cadena de tu transmisión, en este orden: filtro paso alto → ecualización → compresor → ganancia → limitador. Todo se procesa en tu navegador, sin añadir retardo apreciable.</p>
     <div class="ctl-grid">
@@ -531,7 +694,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </section>
 
   <!-- ======= 4 · PERFIL ======= -->
-  <section class="panel" aria-labelledby="h-perfil">
+  <section class="panel normal-only" aria-labelledby="h-perfil">
     <h2 id="h-perfil"><span class="n">04</span>Perfil de transmisión · Opus</h2>
     <p class="sub">Cada extremo elige el perfil de <b>su</b> transmisión. Se aplica al momento; si hay enlace, se renegocia sin cortar la conversación.</p>
     <div class="profiles" id="profiles">
@@ -543,7 +706,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </section>
 
   <!-- ======= 5 · ESTADÍSTICAS ======= -->
-  <section class="panel" aria-labelledby="h-stats">
+  <section class="panel normal-only" aria-labelledby="h-stats">
     <h2 id="h-stats"><span class="n">05</span>Estadísticas del enlace</h2>
     <p class="sub">Datos reales de WebRTC (<span class="mono" style="font-family:'IBM Plex Mono',monospace">getStats</span>), actualizados cada segundo. Sin enlace quedan a cero.</p>
     <div class="stats">
@@ -559,7 +722,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </section>
 
   <!-- ======= 6 · GRABACIÓN ======= -->
-  <section class="panel" aria-labelledby="h-rec">
+  <section class="panel normal-only" aria-labelledby="h-rec">
     <h2 id="h-rec"><span class="n">06</span>Grabación local</h2>
     <p class="sub">Graba en este dispositivo la mezcla de ambos, solo lo recibido o solo lo que transmites ya procesado. La grabación no sale de tu equipo hasta que la descargas.</p>
     <div class="row">
@@ -578,7 +741,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </section>
 
   <!-- ======= 7 · DIAGNÓSTICO / HISTORIAL ======= -->
-  <div class="grid2">
+  <div class="grid2 normal-only">
     <section class="panel" aria-labelledby="h-diag">
       <h2 id="h-diag"><span class="n">07</span>Diagnóstico</h2>
       <p class="sub">Comprueba HTTPS, WebRTC, micrófono y si tu red permite conexión directa (STUN).</p>
@@ -599,7 +762,7 @@ pre.code{background:#060809;border:1px solid var(--line);border-radius:10px;padd
   </div>
 
   <!-- ======= AVANZADO ======= -->
-  <section class="panel" aria-labelledby="h-adv">
+  <section class="panel normal-only" aria-labelledby="h-adv">
     <h2 id="h-adv"><span class="n">09</span>Señalización, NAT y despliegue gratuito</h2>
     <p class="sub">Cómo se encuentran los dos estudios sin pagar nada, qué pasa si una red bloquea el P2P y cómo publicar esto en GitHub Pages con tu propio señalizador Cloudflare gratuito.</p>
 
@@ -728,7 +891,7 @@ export default {
     <div class="note ok-note"><b>Privacidad del enlace:</b> el audio va cifrado de extremo a extremo por WebRTC (DTLS-SRTP) directo entre los dos equipos. El señalizador solo ve mensajes de conexión y el código de sala, nunca el audio.</div>
   </section>
 
-  <p class="foot"><b>PM Quantum Audio</b> · WebRTC P2P · Opus · DSP local en el navegador<br>
+  <p class="foot normal-only"><b>PM Quantum Audio</b> · WebRTC P2P · Opus · DSP local en el navegador<br>
   Sin cuotas, sin suscripciones y sin servidor de audio. Creado por © panchomira</p>
 </div>
 
@@ -745,7 +908,7 @@ var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
 var dbToGain = function(db){ return Math.pow(10, db/20); };
 var fmtDb = function(db){ return (db <= -59.5 ? "−∞" : db.toFixed(1).replace("-", "−")) + " <small>dBFS</small>"; };
 function nowTime(){ var d=new Date(); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(function(n){return String(n).padStart(2,"0");}).join(":"); }
-setInterval(function(){ $("clock").textContent = nowTime(); }, 500); $("clock").textContent = nowTime();
+setInterval(function(){ $("clock").textContent = nowTime(); syncLiteUi(); }, 500); $("clock").textContent = nowTime();
 
 var PROFILES = {
   broadcast:{label:"VOZ BROADCAST", bitrate:64000, stereo:0, fec:1, dtx:0, ptime:20, jitter:60},
@@ -1039,6 +1202,81 @@ function syncCtlLabels(){
 });
 syncCtlLabels();
 
+/* ================= VISTA LITE =================
+   La versión reducida del emisor vive dentro de esta misma app: comparte
+   motor, conexión, sala, niveles y cartucheras con la vista normal.
+   Cambiar de vista solo muestra/oculta paneles y mueve el panel de
+   cartucheras de sitio; el enlace y los audios cargados no se tocan. */
+function setView(lite){
+  document.body.classList.toggle("lite", lite);
+  $("viewNormal").setAttribute("aria-pressed", lite ? "false":"true");
+  $("viewLite").setAttribute("aria-pressed", lite ? "true":"false");
+  var panel = $("panelCarts");
+  if (lite) $("liteCartSlot").appendChild(panel);
+  else $("cartsNormalSlot").parentNode.insertBefore(panel, $("cartsNormalSlot").nextSibling);
+  window.scrollTo(0, 0);
+  syncLiteUi();
+  log(lite ? "Vista LITE: faders de micro y retorno, conectar y cartucheras. El enlace sigue igual."
+           : "Vista NORMAL completa. El enlace sigue igual.");
+}
+$("viewNormal").addEventListener("click", function(){ setView(false); });
+$("viewLite").addEventListener("click", function(){ setView(true); });
+
+function fmtGain(db){ return parseFloat(db).toFixed(1).replace("-", "−") + " dB"; }
+function syncLiteUi(){
+  if (!$("liteConnect")) return;
+  $("liteRoleA").setAttribute("aria-pressed", S.role==="a" ? "true":"false");
+  $("liteRoleB").setAttribute("aria-pressed", S.role==="b" ? "true":"false");
+  $("liteRoleA").disabled = $("liteRoleB").disabled = $("roleA").disabled;
+  if (document.activeElement !== $("liteRoom")) $("liteRoom").value = $("room").value;
+  $("liteRoom").disabled = $("room").disabled;
+  var btn = $("liteConnect");
+  btn.textContent = S.want ? "■ DESCONECTAR" : "● CONECTAR";
+  btn.className = "btn lite-connect " + (S.want ? "stop" : "go");
+  btn.disabled = S.want ? $("btnDisconnect").disabled : $("btnConnect").disabled;
+  $("liteStatusMsg").textContent = $("connMsg").textContent;
+  $("liteLed").className = $("ledConn").className;
+  if (document.activeElement !== $("liteGainIn")) $("liteGainIn").value = $("gainIn").value;
+  if (document.activeElement !== $("liteGainOut")) $("liteGainOut").value = $("gainOut").value;
+  $("liteGainInVal").textContent = fmtGain($("gainIn").value);
+  $("liteGainOutVal").textContent = fmtGain($("gainOut").value);
+  $("liteMuteTx").setAttribute("aria-pressed", S.muteTx ? "true":"false");
+  $("liteMuteTx").textContent = S.muteTx ? "MICRO SILENCIADO · reactivar" : "Silenciar micro";
+  $("liteMuteRx").setAttribute("aria-pressed", S.muteRx ? "true":"false");
+  $("liteMuteRx").textContent = S.muteRx ? "RETORNO SILENCIADO · reactivar" : "Silenciar retorno";
+  $("liteMicTest").setAttribute("aria-pressed", $("btnMicTest").getAttribute("aria-pressed"));
+  $("liteMicTest").textContent = $("btnMicTest").textContent;
+  $("liteEcho").setAttribute("aria-pressed", S.echo ? "true":"false");
+  $("liteEcho").textContent = "Eco y ruido: " + (S.echo ? "SÍ" : "NO");
+}
+$("liteRoleA").addEventListener("click", function(){ setRole("a"); syncLiteUi(); });
+$("liteRoleB").addEventListener("click", function(){ setRole("b"); syncLiteUi(); });
+$("liteRoom").addEventListener("input", function(){ $("room").value = this.value; });
+$("liteRoomCopy").addEventListener("click", function(){
+  $("room").value = $("liteRoom").value;
+  $("btnRoomCopy").click();
+  this.textContent = "¡Copiado!";
+  var b = this; setTimeout(function(){ b.textContent = "Copiar"; }, 1800);
+});
+$("liteConnect").addEventListener("click", function(){
+  $("room").value = $("liteRoom").value;
+  if (S.want) $("btnDisconnect").click(); else $("btnConnect").click();
+  syncLiteUi();
+});
+$("liteGainIn").addEventListener("input", function(){
+  $("gainIn").value = this.value; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
+});
+$("liteGainOut").addEventListener("input", function(){
+  $("gainOut").value = this.value; syncCtlLabels(); ensureAudio(); applyLevels(); syncLiteUi();
+});
+$("gainIn").addEventListener("input", syncLiteUi);
+$("gainOut").addEventListener("input", syncLiteUi);
+$("liteMuteTx").addEventListener("click", function(){ $("btnMuteTx").click(); syncLiteUi(); });
+$("liteMuteRx").addEventListener("click", function(){ $("btnMuteRx").click(); syncLiteUi(); });
+$("liteMicTest").addEventListener("click", function(){ $("btnMicTest").click(); setTimeout(syncLiteUi, 60); });
+$("liteEcho").addEventListener("click", function(){ $("btnEcho").click(); syncLiteUi(); });
+syncLiteUi();
+
 /* ================= CARTUCHERAS =================
    Como en ReVoxStudio: cargar un audio, lanzarlo en directo, pararlo con un
    fundido corto, volumen propio por cartuchera, cuenta atrás roja en los
@@ -1281,9 +1519,12 @@ function buildSegs(el){
   return segs;
 }
 var txSegs=buildSegs($("txSegs")), rxSegs=buildSegs($("rxSegs"));
+var liteTxSegs=buildSegs($("liteTxSegs")), liteRxSegs=buildSegs($("liteRxSegs"));
 var localRxSegs=buildSegs($("localRxSegs")), remoteTxSegs=buildSegs($("remoteTxSegs"));
 var meterState={ tx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90}, rx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
-                 localRx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90} };
+                 localRx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
+                 liteTx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90},
+                 liteRx:{peak:-90,peakHold:0,clipUntil:0,smooth:-90} };
 S.remoteLevel=-90; S.remoteLevelAt=0; S.remoteSmooth=-90;
 function drawLevelOnly(segs, db, dbEl){
   var n=segs.length, lit=Math.round(clamp((db+60)/60,0,1)*n);
@@ -1313,8 +1554,8 @@ function drawMeter(analyser, segs, st, dbEl, clipEl, actEl){
     segs[j].classList.toggle("peak", j===peakIdx && st.peak>-59);
   }
   dbEl.innerHTML = fmtDb(Math.max(st.smooth,-60));
-  clipEl.classList.toggle("hit", now < st.clipUntil);
-  actEl.classList.toggle("voice", rmsDb > -45);
+  if (clipEl) clipEl.classList.toggle("hit", now < st.clipUntil);
+  if (actEl) actEl.classList.toggle("voice", rmsDb > -45);
   return rmsDb;
 }
 var lastLevelSend=0;
@@ -1322,6 +1563,8 @@ function meterLoop(){
   var txRms = drawMeter(S.nodes?S.nodes.txAnalyser:null, txSegs, meterState.tx, $("txDb"), $("txClip"), $("txAct"));
   drawMeter(S.nodes?S.nodes.rxAnalyser:null, rxSegs, meterState.rx, $("rxDb"), $("rxClip"), $("rxAct"));
   drawMeter(S.nodes?S.nodes.rxAnalyser:null, localRxSegs, meterState.localRx, $("localRxDb"), $("rxClip"), $("rxAct"));
+  drawMeter(S.nodes?S.nodes.txAnalyser:null, liteTxSegs, meterState.liteTx, $("liteTxDb"), null, null);
+  drawMeter(S.nodes?S.nodes.rxAnalyser:null, liteRxSegs, meterState.liteRx, $("liteRxDb"), null, null);
   var remoteDb = (performance.now()-S.remoteLevelAt > 2500) ? -90 : S.remoteLevel;
   S.remoteSmooth = Math.max(remoteDb, S.remoteSmooth - 0.9);
   drawLevelOnly(remoteTxSegs, S.remoteSmooth, $("remoteTxDb"));
